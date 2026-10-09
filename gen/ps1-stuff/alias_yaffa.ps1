@@ -22,7 +22,6 @@ from the project''s config/ and your user folder''s config/ (For help use: ''yaf
 ' @args
 }
 Set-Alias -Name 'yaffa' -Value _alias_func_yaffa -Option AllScope -Force
-Set-Alias -Name 'regen-yaffa' -Value _alias_func_yaffa -Option AllScope -Force
 
 # Regenerate YAFFA (with Python) - run from YAFFA root to regenerate your shell files (in <user folder>/gen)
 # from the project's config/ and your user folder's config/ (For help use: 'yaffa --help')

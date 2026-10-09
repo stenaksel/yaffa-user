@@ -569,8 +569,6 @@ Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 |---|---|---|
 | `yaffa` | `python ./YAFFA-P/src/generator.py generate` | Regenerate YAFFA (=> yaffa-p) - run from YAFFA root to regenerate your shell files in <user folder>/gen (default ~/.yaffa/gen) |
 |  |  | from the project's config/ and your user folder's config/ (For help use: 'yaffa --help') |
-| `regen-yaffa` | `python ./YAFFA-P/src/generator.py generate` | Regenerate YAFFA (=> yaffa-p) - run from YAFFA root to regenerate your shell files in <user folder>/gen (default ~/.yaffa/gen) |
-|  |  | from the project's config/ and your user folder's config/ (For help use: 'yaffa --help') |
 | `yaffa-p` | `python ./YAFFA-P/src/generator.py generate` | Regenerate YAFFA (with Python) - run from YAFFA root to regenerate your shell files (in <user folder>/gen) |
 |  |  | from the project's config/ and your user folder's config/ (For help use: 'yaffa --help') |
 | `yaffa-k` | `yaffa_k` | Regenerate YAFFA (with Kotlin) - run from YAFFA root to regenerate your shell files (in <user folder>/gen) |
