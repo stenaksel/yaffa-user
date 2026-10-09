@@ -37,12 +37,83 @@ source "$YAFFA_USER_FOLDER/gen/bash-stuff/func/incl.sh"
 | `shell_` | `bash --version` | Display shell version information |
 | `term_` | `bash --version` | Display shell version information |
 
+### Docker Compose aliases (Oh My Zsh) (`alias_docker-compose_omz.sh`)
+
+| Alias | Command | Description |
+|---|---|---|
+| `dco` | `docker compose` | Docker Compose main command (e.g. 'dco ls') |
+| `dcup` | `docker compose up` | Build, (re)create, start, and attach to containers for a service |
+| `dcupd` | `docker compose up -d` | Same as 'dcup', but detached (in the background) |
+| `dcupb` | `docker compose up --build` | Same as 'dcup', but build images before starting containers |
+| `dcupdb` | `docker compose up -d --build` | Same as 'dcup', but build images before starting containers, detached |
+| `dcdn` | `docker compose down` | Stop and remove the containers and networks of the project |
+| `dcb` | `docker compose build` | Build or rebuild the services' images |
+| `dcc` | `docker compose config` | Parse, resolve and render the compose file in canonical format |
+| `dce` | `docker compose exec` | Execute a command inside a running service container |
+| `dcr` | `docker compose run` | Run a one-off command in a new service container |
+| `dcps` | `docker compose ps` | List the project's containers |
+| `dci` | `docker compose images` | List the images used by the project's containers |
+| `dcl` | `docker compose logs` | Show the logs of the project's containers |
+| `dclf` | `docker compose logs -f` | Show the logs and follow the output |
+| `dcstart` | `docker compose start` | Start existing service containers |
+| `dcstop` | `docker compose stop` | Stop running service containers without removing them |
+| `dcrestart` | `docker compose restart` | Restart service containers |
+| `dck` | `docker compose kill` | Force-stop service containers |
+| `dcrm` | `docker compose rm` | Remove stopped service containers |
+| `dcpull` | `docker compose pull` | Pull the services' images |
+| `dcsts` | `docker compose stats` | Display real-time resource usage of the project's containers |
+| `dcv` | `docker compose version` | Show the Docker Compose version |
+
 ### Docker aliases (`alias_docker.sh`)
 
 | Alias | Command | Description |
 |---|---|---|
 | `drmf` | `docker container rm -f` | Force the removal of a running container (uses SIGKILL) |
 | `dclft` | `docker compose logs -f --tail 0` | Follow only new log output (no history) |
+
+### Docker aliases (Oh My Zsh) (`alias_docker_omz.sh`)
+
+| Alias | Command | Description |
+|---|---|---|
+| `dbl` | `docker build` | Build an image from a Dockerfile |
+| `dib` | `docker image build` | Build an image from a Dockerfile (same as docker build) |
+| `dii` | `docker image inspect` | Display detailed information on one or more images |
+| `dils` | `docker image ls` | List docker images |
+| `dipu` | `docker image push` | Push an image or repository to a remote registry |
+| `dpu` | `docker pull` | Pull an image or a repository from a registry |
+| `dit` | `docker image tag` | Add a name and tag to a particular image |
+| `dirm` | `docker image rm` | Remove one or more images |
+| `dipru` | `docker image prune -a` | Remove all images not referenced by any container — irreversible |
+| `dps` | `docker ps` | List the running containers |
+| `dpsa` | `docker ps -a` | List all containers, running and stopped |
+| `dcls` | `docker container ls` | List the running containers (same as docker ps) |
+| `dclsa` | `docker container ls -a` | List all containers, running and stopped (same as docker ps -a) |
+| `dcin` | `docker container inspect` | Display detailed information on one or more containers |
+| `dr` | `docker container run` | Create a new container and start it using the specified command |
+| `drit` | `docker container run -it` | Create a new container and start it in an interactive shell |
+| `dxc` | `docker container exec` | Run a new command in a running container |
+| `dxcit` | `docker container exec -it` | Run a new command in a running container in an interactive shell (e.g. 'dxcit my-app sh') |
+| `dlo` | `docker container logs` | Fetch the logs of a container |
+| `dpo` | `docker container port` | List port mappings or a specific mapping for the container |
+| `dst` | `docker container start` | Start one or more stopped containers |
+| `drs` | `docker container restart` | Restart one or more containers |
+| `dstp` | `docker container stop` | Stop one or more running containers |
+| `dsta` | `docker stop $(docker ps -q)` | Stop all running containers |
+| `drm` | `docker container rm` | Remove the specified container(s) |
+| `dcprune` | `docker container prune` | Remove all stopped containers — irreversible |
+| `dsts` | `docker stats` | Display real-time streaming statistics for containers |
+| `dtop` | `docker top` | Display the running processes of a container |
+| `dnls` | `docker network ls` | List all networks the engine daemon knows about |
+| `dni` | `docker network inspect` | Return information about one or more networks |
+| `dnc` | `docker network create` | Create a new network |
+| `dncn` | `docker network connect` | Connect a container to a network |
+| `dndcn` | `docker network disconnect` | Disconnect a container from a network |
+| `dnrm` | `docker network rm` | Remove one or more networks |
+| `dnprune` | `docker network prune` | Remove all unused networks |
+| `dvls` | `docker volume ls` | List all the volumes known to docker |
+| `dvi` | `docker volume inspect` | Display detailed information about one or more volumes |
+| `dvprune` | `docker volume prune` | Remove all unused local volumes — irreversible |
+| `dsprune` | `docker system prune` | Remove all unused containers, networks and dangling images — irreversible |
 
 ### GitHub CLI aliases (`alias_gh.sh`)
 
@@ -90,188 +161,7 @@ source "$YAFFA_USER_FOLDER/gen/bash-stuff/func/incl.sh"
 | `gundo` | `git reset --soft HEAD~1` | Undo the last commit but keep the changes staged |
 | `gclean` | `git clean -fd` | Remove untracked files and directories — irreversible |
 
-### Gradle aliases (`alias_gradle.sh`)
-
-| Alias | Command | Description |
-|---|---|---|
-| `gr` | `./gradlew` | Run the Gradle wrapper with the given tasks/options (e.g. 'gr run') |
-| `grci` | `./gradlew clean build publishToMavenLocal` | "Clean Install" - Standard project build with clean, compile, test, and local (Maven) install (maven-publish plugin) |
-| `grci-` | `./gradlew clean build publishToMavenLocal -x test` | "Clean Install (no tests)" - Fast project build skipping test execution |
-| `grcb` | `./gradlew clean build` | "clean build" - Package the project (e.g. JAR) without installing to local repository |
-| `grp` | `./gradlew clean build` | "clean build" - Package the project (e.g. JAR) without installing to local repository |
-| `grcu-d` | `./gradlew dependencyUpdates` | Gradle Check Updates - Dependencies and plugins (ben-manes versions plugin) |
-| `grcu` | `./gradlew dependencyUpdates` | Gradle Check Updates - Dependencies and plugins (ben-manes versions plugin) |
-| `grddu` | `./gradlew dependencyUpdates` | Gradle Check Updates - Dependencies and plugins (ben-manes versions plugin) |
-| `grd` | `./gradlew dependencies` | Display the dependency tree for debugging library conflicts |
-| `grdt` | `./gradlew dependencies` | Display the dependency tree for debugging library conflicts |
-| `gprops` | `./gradlew properties` | Gradle Properties - displays the project's resolved properties |
-|  |  | (the closest Gradle counterpart of Maven's effective POM). |
-|  |  | (==> Use alias 'gpropss' to save it to the temp directory) |
-| `gpropss` | `./gradlew properties > temp/gradle-properties.txt` | Gradle Properties Save - Saves the project properties to temp/gradle-properties.txt |
-| `gt` | `./gradlew test` | Run unit tests only |
-| `gtasks` | `./gradlew tasks` | List the tasks available in this project |
-| `gbe` | `./gradlew buildEnvironment` | Display the build script classpath (plugins and their versions) |
-| `gstop` | `./gradlew --stop` | Stop all running Gradle daemons |
-| `grpp` | `python -m webbrowser https://plugins.gradle.org/` | Open: Gradle Plugin Portal |
-| `gpps` | `python -m webbrowser https://plugins.gradle.org/` | Open: Gradle Plugin Portal |
-
-### Helm aliases (`alias_helm.sh`)
-
-| Alias | Command | Description |
-|---|---|---|
-| `hls` | `helm list` | List the releases in the current namespace |
-| `hst` | `helm status` | Show the status of a release |
-| `hrb` | `helm rollback` | Roll a release back to a previous revision (e.g. 'hrb my-app 2') |
-| `hrepu` | `helm repo update` | Update the information on available charts from the chart repositories |
-
-### Kubernetes (`alias_k8s.sh`)
-
-| Alias | Command | Description |
-|---|---|---|
-| `kg` | `kubectl get` | Get one or more resources (e.g. 'kg pods') |
-| `kgpw` | `kubectl get pods -o wide` | List pods with extra detail (node, IP) |
-| `kgn` | `kubectl get nodes` | List cluster nodes |
-| `kd` | `kubectl describe` | Show detailed state of a resource (e.g. 'kd pod my-pod') |
-| `kex` | `kubectl exec -it` | Open an interactive shell/command in a pod (e.g. 'kex my-pod -- sh') |
-| `kctx` | `kubectl config get-contexts` | List available kubeconfig contexts |
-| `kuc` | `kubectl config use-context` | Switch the active kubeconfig context |
-| `kns` | `kubectl config set-context --current --namespace` | Switch the active namespace for the current context |
-| `ktop` | `kubectl top nodes` | Show CPU/memory usage per node — requires metrics-server |
-| `ktopp` | `kubectl top pods` | Show CPU/memory usage per pod — requires metrics-server |
-| `krr` | `kubectl rollout restart` | Restart a deployment/statefulset (e.g. 'krr deployment my-app') |
-| `kcsc` | `kubectl scale` | Scale a resource (e.g. 'kcsc deployment my-app --replicas=3') |
-| `ksc` | `kubectl config set-context` | Create or modify a kubeconfig context entry |
-| `kev` | `kubectl get events --sort-by=.metadata.creationTim…` | List cluster events, oldest first |
-
-### Kotlin aliases (`alias_kt.sh`)
-
-| Alias | Command | Description |
-|---|---|---|
-| `kotlin-version` | `kotlin_project_version` | Detect the Kotlin version configured by the Gradle or Maven project in the current directory |
-| `version-kotlin` | `kotlin_project_version` | Detect the Kotlin version configured by the Gradle or Maven project in the current directory |
-| `ver-kt` | `kotlin_project_version` | Detect the Kotlin version configured by the Gradle or Maven project in the current directory |
-| `kt_` | `kotlin_project_version` | Detect the Kotlin version configured by the Gradle or Maven project in the current directory |
-| `kotlin_` | `kotlin_project_version` | Detect the Kotlin version configured by the Gradle or Maven project in the current directory |
-| `ktlc` | `pom.xml: mvn ktlint:check · gradlew: ./gradlew ktl…` | Check your Kotlin sources for code style violations (Maven or Gradle project) |
-| `ktlf` | `pom.xml: mvn ktlint:format · gradlew: ./gradlew kt…` | Format your Kotlin sources (Maven or Gradle project) |
-| `ktlr` | `pom.xml: mvn ktlint:ktlint · gradlew: ./gradlew kt…` | Generate project report of code style violations (Maven or Gradle project) |
-
-### Maven aliases (`alias_mvn.sh`)
-
-| Alias | Command | Description |
-|---|---|---|
-| `mci` | `mvn clean install` | Standard project build with clean, compile, test, and local install |
-| `mcist` | `mvn clean install -DskipTests` | Fast project build skipping test execution |
-| `mcp` | `mvn clean package` | Package the project (e.g. JAR) without installing to local repository |
-| `mcu-d` | `mvn versions:display-dependency-updates` | Maven Check Updates - Dependencies |
-| `mcu` | `mvn versions:display-dependency-updates` | Maven Check Updates - Dependencies |
-| `mddu` | `mvn versions:display-dependency-updates` | Maven Check Updates - Dependencies |
-| `mcu-p` | `mvn versions:display-plugin-updates` | Maven Check Updates - Plugins |
-| `mpu` | `mvn versions:display-plugin-updates` | Maven Check Updates - Plugins |
-| `mdpu` | `mvn versions:display-plugin-updates` | Maven Check Updates - Plugins |
-| `mdt` | `mvn dependency:tree` | Display the dependency tree for debugging library conflicts |
-| `mep` | `mvn help:effective-pom` | Maven Effective-Pom - displays the final, fully merged XML configuration |
-|  |  | that Maven actually uses to build your project. |
-|  |  | It resolves all inheritance from the Maven Super POM, |
-|  |  | processes properties interpolation, merges parent POMs, |
-|  |  | and factors in any active build profiles. |
-|  |  | (==> Use alias 'meps' to save it to the temp directory) |
-| `meps` | `mvn help:effective-pom > temp/effective-pom.xml` | Maven Effective-Pom Save - Saves the effective POM to temp/effective-pom.xml |
-| `mvnt` | `mvn test` | Run unit tests only |
-
-### npm aliases (`alias_npm.sh`)
-
-| Alias | Command | Description |
-|---|---|---|
-| `nci` | `npm ci` | "Clean Install" - Install exactly the dependencies in package-lock.json, removing node_modules first |
-| `ncp` | `npm pack` | Package the project into a tarball (.tgz) without publishing it |
-| `ncu-d` | `npm outdated` | npm Check Updates - list installed packages with newer versions available |
-| `npmo` | `npm outdated` | npm Check Updates - list installed packages with newer versions available |
-| `nddu` | `npm outdated` | npm Check Updates - list installed packages with newer versions available |
-| `npmis` | `npm i -S` | Install packages and save them to dependencies in package.json |
-| `npmid` | `npm i -D` | Install packages and save them to devDependencies in package.json |
-| `npmif` | `npm i -f` | Install, forcing npm to fetch remote resources even if a local copy exists on disk |
-| `npmu` | `npm update` | Update the installed packages to the latest versions their ranges allow |
-| `npmr` | `npm run` | Run a script from package.json (e.g. 'npmr lint'; without a name, lists them) |
-| `npml` | `npm list` | List the installed packages |
-| `npml0` | `npm ls --depth=0` | List the top-level installed packages only |
-| `npmse` | `npm search` | Search the registry for packages |
-| `npmv` | `npm -v` | Show the npm version |
-| `npminit` | `npm init` | Create a package.json for a new project |
-| `npmp` | `npm publish` | Publish the package to the registry |
-
-### Docker Compose aliases (Oh My Zsh) (`alias_omz_docker-compose.sh`)
-
-| Alias | Command | Description |
-|---|---|---|
-| `dco` | `docker compose` | Docker Compose main command (e.g. 'dco ls') |
-| `dcup` | `docker compose up` | Build, (re)create, start, and attach to containers for a service |
-| `dcupd` | `docker compose up -d` | Same as 'dcup', but detached (in the background) |
-| `dcupb` | `docker compose up --build` | Same as 'dcup', but build images before starting containers |
-| `dcupdb` | `docker compose up -d --build` | Same as 'dcup', but build images before starting containers, detached |
-| `dcdn` | `docker compose down` | Stop and remove the containers and networks of the project |
-| `dcb` | `docker compose build` | Build or rebuild the services' images |
-| `dcc` | `docker compose config` | Parse, resolve and render the compose file in canonical format |
-| `dce` | `docker compose exec` | Execute a command inside a running service container |
-| `dcr` | `docker compose run` | Run a one-off command in a new service container |
-| `dcps` | `docker compose ps` | List the project's containers |
-| `dci` | `docker compose images` | List the images used by the project's containers |
-| `dcl` | `docker compose logs` | Show the logs of the project's containers |
-| `dclf` | `docker compose logs -f` | Show the logs and follow the output |
-| `dcstart` | `docker compose start` | Start existing service containers |
-| `dcstop` | `docker compose stop` | Stop running service containers without removing them |
-| `dcrestart` | `docker compose restart` | Restart service containers |
-| `dck` | `docker compose kill` | Force-stop service containers |
-| `dcrm` | `docker compose rm` | Remove stopped service containers |
-| `dcpull` | `docker compose pull` | Pull the services' images |
-| `dcsts` | `docker compose stats` | Display real-time resource usage of the project's containers |
-| `dcv` | `docker compose version` | Show the Docker Compose version |
-
-### Docker aliases (Oh My Zsh) (`alias_omz_docker.sh`)
-
-| Alias | Command | Description |
-|---|---|---|
-| `dbl` | `docker build` | Build an image from a Dockerfile |
-| `dib` | `docker image build` | Build an image from a Dockerfile (same as docker build) |
-| `dii` | `docker image inspect` | Display detailed information on one or more images |
-| `dils` | `docker image ls` | List docker images |
-| `dipu` | `docker image push` | Push an image or repository to a remote registry |
-| `dpu` | `docker pull` | Pull an image or a repository from a registry |
-| `dit` | `docker image tag` | Add a name and tag to a particular image |
-| `dirm` | `docker image rm` | Remove one or more images |
-| `dipru` | `docker image prune -a` | Remove all images not referenced by any container — irreversible |
-| `dps` | `docker ps` | List the running containers |
-| `dpsa` | `docker ps -a` | List all containers, running and stopped |
-| `dcls` | `docker container ls` | List the running containers (same as docker ps) |
-| `dclsa` | `docker container ls -a` | List all containers, running and stopped (same as docker ps -a) |
-| `dcin` | `docker container inspect` | Display detailed information on one or more containers |
-| `dr` | `docker container run` | Create a new container and start it using the specified command |
-| `drit` | `docker container run -it` | Create a new container and start it in an interactive shell |
-| `dxc` | `docker container exec` | Run a new command in a running container |
-| `dxcit` | `docker container exec -it` | Run a new command in a running container in an interactive shell (e.g. 'dxcit my-app sh') |
-| `dlo` | `docker container logs` | Fetch the logs of a container |
-| `dpo` | `docker container port` | List port mappings or a specific mapping for the container |
-| `dst` | `docker container start` | Start one or more stopped containers |
-| `drs` | `docker container restart` | Restart one or more containers |
-| `dstp` | `docker container stop` | Stop one or more running containers |
-| `dsta` | `docker stop $(docker ps -q)` | Stop all running containers |
-| `drm` | `docker container rm` | Remove the specified container(s) |
-| `dcprune` | `docker container prune` | Remove all stopped containers — irreversible |
-| `dsts` | `docker stats` | Display real-time streaming statistics for containers |
-| `dtop` | `docker top` | Display the running processes of a container |
-| `dnls` | `docker network ls` | List all networks the engine daemon knows about |
-| `dni` | `docker network inspect` | Return information about one or more networks |
-| `dnc` | `docker network create` | Create a new network |
-| `dncn` | `docker network connect` | Connect a container to a network |
-| `dndcn` | `docker network disconnect` | Disconnect a container from a network |
-| `dnrm` | `docker network rm` | Remove one or more networks |
-| `dnprune` | `docker network prune` | Remove all unused networks |
-| `dvls` | `docker volume ls` | List all the volumes known to docker |
-| `dvi` | `docker volume inspect` | Display detailed information about one or more volumes |
-| `dvprune` | `docker volume prune` | Remove all unused local volumes — irreversible |
-| `dsprune` | `docker system prune` | Remove all unused containers, networks and dangling images — irreversible |
-
-### Git aliases (Oh My Zsh) (`alias_omz_git.sh`)
+### Git aliases (Oh My Zsh) (`alias_git_omz.sh`)
 
 | Alias | Command | Description |
 |---|---|---|
@@ -427,7 +317,41 @@ source "$YAFFA_USER_FOLDER/gen/bash-stuff/func/incl.sh"
 | `gwch` | `git log --patch --abbrev-commit --pretty=medium --…` | Short alias for git log --patch --abbrev-commit --pretty=medium --raw |
 | `gwtmv` | `git worktree move` | Short alias for git worktree move |
 
-### Helm aliases (Oh My Zsh) (`alias_omz_helm.sh`)
+### Gradle aliases (`alias_gradle.sh`)
+
+| Alias | Command | Description |
+|---|---|---|
+| `gr` | `./gradlew` | Run the Gradle wrapper with the given tasks/options (e.g. 'gr run') |
+| `grci` | `./gradlew clean build publishToMavenLocal` | "Clean Install" - Standard project build with clean, compile, test, and local (Maven) install (maven-publish plugin) |
+| `grci-` | `./gradlew clean build publishToMavenLocal -x test` | "Clean Install (no tests)" - Fast project build skipping test execution |
+| `grcb` | `./gradlew clean build` | "clean build" - Package the project (e.g. JAR) without installing to local repository |
+| `grp` | `./gradlew clean build` | "clean build" - Package the project (e.g. JAR) without installing to local repository |
+| `grcu-d` | `./gradlew dependencyUpdates` | Gradle Check Updates - Dependencies and plugins (ben-manes versions plugin) |
+| `grcu` | `./gradlew dependencyUpdates` | Gradle Check Updates - Dependencies and plugins (ben-manes versions plugin) |
+| `grddu` | `./gradlew dependencyUpdates` | Gradle Check Updates - Dependencies and plugins (ben-manes versions plugin) |
+| `grd` | `./gradlew dependencies` | Display the dependency tree for debugging library conflicts |
+| `grdt` | `./gradlew dependencies` | Display the dependency tree for debugging library conflicts |
+| `gprops` | `./gradlew properties` | Gradle Properties - displays the project's resolved properties |
+|  |  | (the closest Gradle counterpart of Maven's effective POM). |
+|  |  | (==> Use alias 'gpropss' to save it to the temp directory) |
+| `gpropss` | `./gradlew properties > temp/gradle-properties.txt` | Gradle Properties Save - Saves the project properties to temp/gradle-properties.txt |
+| `gt` | `./gradlew test` | Run unit tests only |
+| `gtasks` | `./gradlew tasks` | List the tasks available in this project |
+| `gbe` | `./gradlew buildEnvironment` | Display the build script classpath (plugins and their versions) |
+| `gstop` | `./gradlew --stop` | Stop all running Gradle daemons |
+| `grpp` | `python -m webbrowser https://plugins.gradle.org/` | Open: Gradle Plugin Portal |
+| `gpps` | `python -m webbrowser https://plugins.gradle.org/` | Open: Gradle Plugin Portal |
+
+### Helm aliases (`alias_helm.sh`)
+
+| Alias | Command | Description |
+|---|---|---|
+| `hls` | `helm list` | List the releases in the current namespace |
+| `hst` | `helm status` | Show the status of a release |
+| `hrb` | `helm rollback` | Roll a release back to a previous revision (e.g. 'hrb my-app 2') |
+| `hrepu` | `helm repo update` | Update the information on available charts from the chart repositories |
+
+### Helm aliases (Oh My Zsh) (`alias_helm_omz.sh`)
 
 | Alias | Command | Description |
 |---|---|---|
@@ -437,7 +361,39 @@ source "$YAFFA_USER_FOLDER/gen/bash-stuff/func/incl.sh"
 | `hun` | `helm uninstall` | Uninstall a release — irreversible |
 | `hse` | `helm search` | Search for charts (e.g. 'hse repo nginx' or 'hse hub nginx') |
 
-### Kubernetes (kubectl) aliases (Oh My Zsh) (`alias_omz_kubectl.sh`)
+### Kubernetes (`alias_k8s.sh`)
+
+| Alias | Command | Description |
+|---|---|---|
+| `kg` | `kubectl get` | Get one or more resources (e.g. 'kg pods') |
+| `kgpw` | `kubectl get pods -o wide` | List pods with extra detail (node, IP) |
+| `kgn` | `kubectl get nodes` | List cluster nodes |
+| `kd` | `kubectl describe` | Show detailed state of a resource (e.g. 'kd pod my-pod') |
+| `kex` | `kubectl exec -it` | Open an interactive shell/command in a pod (e.g. 'kex my-pod -- sh') |
+| `kctx` | `kubectl config get-contexts` | List available kubeconfig contexts |
+| `kuc` | `kubectl config use-context` | Switch the active kubeconfig context |
+| `kns` | `kubectl config set-context --current --namespace` | Switch the active namespace for the current context |
+| `ktop` | `kubectl top nodes` | Show CPU/memory usage per node — requires metrics-server |
+| `ktopp` | `kubectl top pods` | Show CPU/memory usage per pod — requires metrics-server |
+| `krr` | `kubectl rollout restart` | Restart a deployment/statefulset (e.g. 'krr deployment my-app') |
+| `kcsc` | `kubectl scale` | Scale a resource (e.g. 'kcsc deployment my-app --replicas=3') |
+| `ksc` | `kubectl config set-context` | Create or modify a kubeconfig context entry |
+| `kev` | `kubectl get events --sort-by=.metadata.creationTim…` | List cluster events, oldest first |
+
+### Kotlin aliases (`alias_kt.sh`)
+
+| Alias | Command | Description |
+|---|---|---|
+| `kotlin-version` | `kotlin_project_version` | Detect the Kotlin version configured by the Gradle or Maven project in the current directory |
+| `version-kotlin` | `kotlin_project_version` | Detect the Kotlin version configured by the Gradle or Maven project in the current directory |
+| `ver-kt` | `kotlin_project_version` | Detect the Kotlin version configured by the Gradle or Maven project in the current directory |
+| `kt_` | `kotlin_project_version` | Detect the Kotlin version configured by the Gradle or Maven project in the current directory |
+| `kotlin_` | `kotlin_project_version` | Detect the Kotlin version configured by the Gradle or Maven project in the current directory |
+| `ktlc` | `pom.xml: mvn ktlint:check · gradlew: ./gradlew ktl…` | Check your Kotlin sources for code style violations (Maven or Gradle project) |
+| `ktlf` | `pom.xml: mvn ktlint:format · gradlew: ./gradlew kt…` | Format your Kotlin sources (Maven or Gradle project) |
+| `ktlr` | `pom.xml: mvn ktlint:ktlint · gradlew: ./gradlew kt…` | Generate project report of code style violations (Maven or Gradle project) |
+
+### Kubernetes (kubectl) aliases (Oh My Zsh) (`alias_kubectl_omz.sh`)
 
 | Alias | Command | Description |
 |---|---|---|
@@ -475,7 +431,51 @@ source "$YAFFA_USER_FOLDER/gen/bash-stuff/func/incl.sh"
 | `kpf` | `kubectl port-forward` | Forward a local port to a pod/service (e.g. 'kpf pod/my-pod 8080:80') |
 | `kcp` | `kubectl cp` | Copy files to or from a container (e.g. 'kcp my-pod:/tmp/log.txt ./log.txt') |
 
-### npm aliases (Oh My Zsh) (`alias_omz_npm.sh`)
+### Maven aliases (`alias_mvn.sh`)
+
+| Alias | Command | Description |
+|---|---|---|
+| `mci` | `mvn clean install` | Standard project build with clean, compile, test, and local install |
+| `mcist` | `mvn clean install -DskipTests` | Fast project build skipping test execution |
+| `mcp` | `mvn clean package` | Package the project (e.g. JAR) without installing to local repository |
+| `mcu-d` | `mvn versions:display-dependency-updates` | Maven Check Updates - Dependencies |
+| `mcu` | `mvn versions:display-dependency-updates` | Maven Check Updates - Dependencies |
+| `mddu` | `mvn versions:display-dependency-updates` | Maven Check Updates - Dependencies |
+| `mcu-p` | `mvn versions:display-plugin-updates` | Maven Check Updates - Plugins |
+| `mpu` | `mvn versions:display-plugin-updates` | Maven Check Updates - Plugins |
+| `mdpu` | `mvn versions:display-plugin-updates` | Maven Check Updates - Plugins |
+| `mdt` | `mvn dependency:tree` | Display the dependency tree for debugging library conflicts |
+| `mep` | `mvn help:effective-pom` | Maven Effective-Pom - displays the final, fully merged XML configuration |
+|  |  | that Maven actually uses to build your project. |
+|  |  | It resolves all inheritance from the Maven Super POM, |
+|  |  | processes properties interpolation, merges parent POMs, |
+|  |  | and factors in any active build profiles. |
+|  |  | (==> Use alias 'meps' to save it to the temp directory) |
+| `meps` | `mvn help:effective-pom > temp/effective-pom.xml` | Maven Effective-Pom Save - Saves the effective POM to temp/effective-pom.xml |
+| `mvnt` | `mvn test` | Run unit tests only |
+
+### npm aliases (`alias_npm.sh`)
+
+| Alias | Command | Description |
+|---|---|---|
+| `nci` | `npm ci` | "Clean Install" - Install exactly the dependencies in package-lock.json, removing node_modules first |
+| `ncp` | `npm pack` | Package the project into a tarball (.tgz) without publishing it |
+| `ncu-d` | `npm outdated` | npm Check Updates - list installed packages with newer versions available |
+| `npmo` | `npm outdated` | npm Check Updates - list installed packages with newer versions available |
+| `nddu` | `npm outdated` | npm Check Updates - list installed packages with newer versions available |
+| `npmis` | `npm i -S` | Install packages and save them to dependencies in package.json |
+| `npmid` | `npm i -D` | Install packages and save them to devDependencies in package.json |
+| `npmif` | `npm i -f` | Install, forcing npm to fetch remote resources even if a local copy exists on disk |
+| `npmu` | `npm update` | Update the installed packages to the latest versions their ranges allow |
+| `npmr` | `npm run` | Run a script from package.json (e.g. 'npmr lint'; without a name, lists them) |
+| `npml` | `npm list` | List the installed packages |
+| `npml0` | `npm ls --depth=0` | List the top-level installed packages only |
+| `npmse` | `npm search` | Search the registry for packages |
+| `npmv` | `npm -v` | Show the npm version |
+| `npminit` | `npm init` | Create a package.json for a new project |
+| `npmp` | `npm publish` | Publish the package to the registry |
+
+### npm aliases (Oh My Zsh) (`alias_npm_omz.sh`)
 
 | Alias | Command | Description |
 |---|---|---|
@@ -485,34 +485,6 @@ source "$YAFFA_USER_FOLDER/gen/bash-stuff/func/incl.sh"
 | `npmrd` | `npm run dev` | Run the project's dev script |
 | `npmrb` | `npm run build` | Run the project's build script |
 | `npmi` | `npm info` | Show information about a package from the registry (e.g. 'npmi react') |
-
-### Terraform aliases (Oh My Zsh) (`alias_omz_terraform.sh`)
-
-| Alias | Command | Description |
-|---|---|---|
-| `tf` | `terraform` | Short alias for terraform |
-| `tfi` | `terraform init` | Initialize the working directory (providers, modules, backend) |
-| `tfir` | `terraform init -reconfigure` | Initialize, reconfiguring the backend and ignoring any saved configuration |
-| `tfiu` | `terraform init -upgrade` | Initialize, upgrading modules and providers to the newest allowed versions |
-| `tfiur` | `terraform init -upgrade -reconfigure` | Initialize with upgraded modules and providers, reconfiguring the backend |
-| `tff` | `terraform fmt` | Format the configuration files in the current directory |
-| `tffr` | `terraform fmt -recursive` | Format the configuration files in the current directory and its subdirectories |
-| `tfv` | `terraform validate` | Check that the configuration is syntactically valid and internally consistent |
-| `tft` | `terraform test` | Run the module's Terraform tests (*.tftest.hcl) |
-| `tfp` | `terraform plan` | Show the changes that apply would make |
-| `tfpo` | `terraform plan -out tfplan` | Plan and save the plan to the file tfplan (==> apply it with 'tfapp') |
-| `tfa` | `terraform apply` | Plan and apply the changes, after asking for approval |
-| `tfap` | `terraform apply -parallelism=1` | Apply the changes one resource at a time (-parallelism=1) |
-| `tfapp` | `terraform apply tfplan` | Apply the plan saved by 'tfpo' (the file tfplan) |
-| `tfd` | `terraform destroy` | Destroy all managed infrastructure, after asking for approval — irreversible |
-| `tfdp` | `terraform destroy -parallelism=1` | Destroy all managed infrastructure one resource at a time — irreversible |
-| `tfo` | `terraform output` | Show the root module's output values |
-| `tfsh` | `terraform show` | Show the current state or a saved plan |
-| `tfs` | `terraform state` | Advanced state management (e.g. 'tfs list') |
-| `tfc` | `terraform console` | Open an interactive console for evaluating expressions |
-| `tfw` | `terraform workspace` | Manage workspaces (e.g. 'tfw new staging') |
-| `tfwl` | `terraform workspace list` | List the workspaces |
-| `tfws` | `terraform workspace select` | Switch to another workspace (e.g. 'tfws staging') |
 
 ### Python aliases (`alias_py.sh`)
 
@@ -543,6 +515,34 @@ source "$YAFFA_USER_FOLDER/gen/bash-stuff/func/incl.sh"
 | `tfaay` | `terraform apply -auto-approve` | Apply the changes WITHOUT asking for approval |
 | `tfday` | `terraform destroy -auto-approve` | Destroy all managed infrastructure WITHOUT asking for approval — irreversible |
 
+### Terraform aliases (Oh My Zsh) (`alias_terraform_omz.sh`)
+
+| Alias | Command | Description |
+|---|---|---|
+| `tf` | `terraform` | Short alias for terraform |
+| `tfi` | `terraform init` | Initialize the working directory (providers, modules, backend) |
+| `tfir` | `terraform init -reconfigure` | Initialize, reconfiguring the backend and ignoring any saved configuration |
+| `tfiu` | `terraform init -upgrade` | Initialize, upgrading modules and providers to the newest allowed versions |
+| `tfiur` | `terraform init -upgrade -reconfigure` | Initialize with upgraded modules and providers, reconfiguring the backend |
+| `tff` | `terraform fmt` | Format the configuration files in the current directory |
+| `tffr` | `terraform fmt -recursive` | Format the configuration files in the current directory and its subdirectories |
+| `tfv` | `terraform validate` | Check that the configuration is syntactically valid and internally consistent |
+| `tft` | `terraform test` | Run the module's Terraform tests (*.tftest.hcl) |
+| `tfp` | `terraform plan` | Show the changes that apply would make |
+| `tfpo` | `terraform plan -out tfplan` | Plan and save the plan to the file tfplan (==> apply it with 'tfapp') |
+| `tfa` | `terraform apply` | Plan and apply the changes, after asking for approval |
+| `tfap` | `terraform apply -parallelism=1` | Apply the changes one resource at a time (-parallelism=1) |
+| `tfapp` | `terraform apply tfplan` | Apply the plan saved by 'tfpo' (the file tfplan) |
+| `tfd` | `terraform destroy` | Destroy all managed infrastructure, after asking for approval — irreversible |
+| `tfdp` | `terraform destroy -parallelism=1` | Destroy all managed infrastructure one resource at a time — irreversible |
+| `tfo` | `terraform output` | Show the root module's output values |
+| `tfsh` | `terraform show` | Show the current state or a saved plan |
+| `tfs` | `terraform state` | Advanced state management (e.g. 'tfs list') |
+| `tfc` | `terraform console` | Open an interactive console for evaluating expressions |
+| `tfw` | `terraform workspace` | Manage workspaces (e.g. 'tfw new staging') |
+| `tfwl` | `terraform workspace list` | List the workspaces |
+| `tfws` | `terraform workspace select` | Switch to another workspace (e.g. 'tfws staging') |
+
 ### YAFFA - regenerate your aliases (`alias_yaffa.sh`)
 
 | Alias | Command | Description |
@@ -555,6 +555,9 @@ source "$YAFFA_USER_FOLDER/gen/bash-stuff/func/incl.sh"
 |  |  | from the project's config/ and your user folder's config/ (For help use: 'yaffa --help') |
 | `yaffa-k` | `yaffa_k` | Regenerate YAFFA (with Kotlin) - run from YAFFA root to regenerate your shell files (in <user folder>/gen) |
 |  |  | from the project's config/ and your user folder's config/ (For help use: 'yaffa --help') |
+| `yaffa-omz-import` | `import_omz` | Import Oh My Zsh plugins (with Kotlin) - run from YAFFA root to draft <user folder>/temp/import/omz/alias_<plugin>_omz.yaml |
+|  |  | for the plugins given, else for every plugin with a config/alias_<plugin>_omz.yaml. Review the drafts, then copy them to |
+|  |  | <user folder>/config/imported/omz/ yourself, or add --skip-review to copy them unreviewed (For help use: 'yaffa-omz-import --help') |
 
 ### YAFFA - examples (`alias_yaffa_example.sh`)
 
@@ -577,6 +580,8 @@ source "$YAFFA_USER_FOLDER/gen/bash-stuff/func/incl.sh"
 | `jbps` | `python -m webbrowser https://package-search.jetbra…` | Open: (JetBrain) Package Search |
 | `bdd` | `pom.xml: mvn clean verify -PBDD · gradlew: ./gradl…` | Run the BDD (feature file) tests — Maven (BDD profile), Gradle (Cucumber runner) or pytest-bdd project |
 | `tdd` | `pom.xml: mvn clean test · gradlew: ./gradlew jvmTe…` | Run the unit (TDD) tests — Maven, Gradle or pytest project |
+| `dot` | `git --git-dir=$HOME/.dotfiles --work-tree=$HOME` | Git .dotfile actions |
+| `dot-init` | `git init --bare $HOME/.dotfiles` | Git .dotfiles actions |
 
 ## Functions (`func/`)
 
@@ -586,6 +591,7 @@ source "$YAFFA_USER_FOLDER/gen/bash-stuff/func/incl.sh"
 | `greet_person <names>` | `names` — One or more names to greet | Print a greeting message |
 | `kotlin_project_version <dir>` | `dir` — Directory to search (defaults to the current directory) | Detect the Kotlin version configured by the Gradle or Maven project in a directory |
 | `yaffa_k <options>` | `options` — Extra YAFFA-K options, passed on inside Gradle's --args (e.g. --help) | Regenerate gen/bash-stuff/ and gen/ps1-stuff/ with YAFFA-K (the Kotlin generator); run from the YAFFA root |
+| `import_omz <plugins>` | `plugins` — Oh My Zsh plugins to import (default: every plugin with a config/alias_<plugin>_omz.yaml), and importer options such as --skip-review | Draft Oh My Zsh alias files with YAFFA-K's importer into <user folder>/temp/import/omz/; run from the YAFFA root |
 | `alias-match <pattern> <-> <-n> <-y> <-g> <-->` | `pattern` — Pattern to grep for; whichever argument isn't a recognized option; optional with -y or -g, `-` — Invert the match (exclude aliases matching pattern); also: --invert, -inv, `-n` — Include line numbers in the output, `-y` — Only the aliases YAFFA generated (calling _alias_func_<name> or _YaffaCall); also: --yaffa, `-g` — Only the aliases of this YAFFA group, i.e. from alias_<group>.yaml (implies -y); may be repeated; also: --group, `--` — End of options, so a pattern starting with '-' can still be passed | List defined aliases whose name/target match a pattern (via `alias \| grep`), optionally only the ones YAFFA generated |
 | `greet_person <names>` | `names` — One or more names to greet | Print a greeting message |
 | `greet_yaffa <names>` | `names` — One or more names to greet | Print a greeting message |

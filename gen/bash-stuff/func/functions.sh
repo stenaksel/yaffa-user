@@ -40,7 +40,7 @@ function kotlin_project_version() {
       echo "Kotlin $version (Gradle: $file)"
       return 0
     fi
-    echo "Gradle project found in '$dir' but no Kotlin version detected" >&2
+    _YaffaText no_kotlin_version build Gradle dir "$dir" >&2
     return 1
   done
 
@@ -74,11 +74,11 @@ function kotlin_project_version() {
       fi
     fi
 
-    echo "Maven project found in '$dir' but no Kotlin version detected" >&2
+    _YaffaText no_kotlin_version build Maven dir "$dir" >&2
     return 1
   fi
 
-  echo "No Gradle or Maven project found in '$dir'" >&2
+  _YaffaText no_kotlin_project dir "$dir" >&2
   return 1
 }
 
@@ -88,5 +88,21 @@ function kotlin_project_version() {
 function yaffa_k() {
   # Gradle only hands the app what's inside --args="...", so extra options
   # must go in there — appended after the command they'd reach Gradle itself.
+  if [[ ! -f ./YAFFA-K/gradlew ]]; then
+    _YaffaText no_gradle_wrapper wrapper YAFFA-K/gradlew >&2
+    return 1
+  fi
   ./YAFFA-K/gradlew -p YAFFA-K -q run --args="generate $*"
+}
+
+# @description Draft Oh My Zsh alias files with YAFFA-K's importer into <user folder>/temp/import/omz/; run from the YAFFA root
+# @param plugins string Oh My Zsh plugins to import (default: every plugin with a config/alias_<plugin>_omz.yaml), and importer options such as --skip-review
+
+function import_omz() {
+  # Like yaffa_k: the importer's arguments must go inside Gradle's --args.
+  if [[ ! -f ./YAFFA-K/gradlew ]]; then
+    _YaffaText no_gradle_wrapper wrapper YAFFA-K/gradlew >&2
+    return 1
+  fi
+  ./YAFFA-K/gradlew -p YAFFA-K -q run --args="import-omz $*"
 }

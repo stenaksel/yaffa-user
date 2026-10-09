@@ -70,13 +70,21 @@ function _YaffaProperty() {
       [[ "$_line" =~ ^[[:space:]]*(#|$) || "$_line" != *=* ]] && continue
       _k="${_line%%=*}"
       [[ "${_k//[[:space:]]/}" == "$_key" ]] || continue
-      _value="${_line#*=}"
-      _value="${_value#"${_value%%[![:space:]]*}"}"
-      _value="${_value%"${_value##*[![:space:]]}"}"
-      [[ "$_value" == \"*\" && ${#_value} -ge 2 ]] && _value="${_value:1:${#_value}-2}"
+      _YaffaPropertyValue _value "${_line#*=}"
     done <"$_file"
   fi
   printf '%s' "$_value"
+}
+
+# @description Set a variable to a generator.properties value from what follows the '=': trimmed, or exactly what's between "quotes"
+# @param var string The variable to set
+# @param raw string The text after the '='
+function _YaffaPropertyValue() {
+  local _ypv_value="$2"
+  _ypv_value="${_ypv_value#"${_ypv_value%%[![:space:]]*}"}"
+  _ypv_value="${_ypv_value%"${_ypv_value##*[![:space:]]}"}"
+  [[ "$_ypv_value" == \"*\" && ${#_ypv_value} -ge 2 ]] && _ypv_value="${_ypv_value:1:${#_ypv_value}-2}"
+  printf -v "$1" '%s' "$_ypv_value"
 }
 
 # @description Set a variable to a template with each <placeholder> replaced by its value, in one pass (a value's own text is never replaced again; an unknown placeholder stays as written)
@@ -124,6 +132,42 @@ if [[ -f "$_bs_props" ]]; then
     [[ "$_bs_line" == output.step ]] && _YAFFA_STEPS_FIRST=1 && break
   done <"$_bs_props"
 fi
+
+# The functions' messages (SPEC.md §4): every message.<key> of
+# generator.properties, read once here and printed with _YaffaText.
+declare -gA _YAFFA_MESSAGES=()
+if [[ -f "$_bs_props" ]]; then
+  while IFS= read -r _bs_line || [[ -n "$_bs_line" ]]; do
+    _bs_line="${_bs_line%$'\r'}"
+    [[ "$_bs_line" =~ ^[[:space:]]*message\.([A-Za-z0-9_]+)[[:space:]]*=(.*)$ ]] || continue
+    _YaffaPropertyValue "_YAFFA_MESSAGES[${BASH_REMATCH[1]}]" "${BASH_REMATCH[2]}"
+  done <"$_bs_props"
+fi
+
+# Usage: _YaffaText [-v var] <key> [name value...]
+# @description Print one of the functions' messages (message.<key> in generator.properties) with its <placeholders> filled in, or set var to it; a key the file doesn't have gives message.<key>
+# @param -v string Set this variable instead of printing (like printf -v)
+# @param key string The message's key without "message.", e.g. no_gradle_wrapper
+# @param pairs string Placeholder names and values, e.g. dir .
+function _YaffaText() {
+  local _yt_var="" _yt_text
+  if [[ "$1" == -v ]]; then
+    _yt_var="$2"
+    shift 2
+  fi
+  local _yt_key="$1"
+  shift
+  if [[ -v "_YAFFA_MESSAGES[$_yt_key]" ]]; then
+    _YaffaFormat _yt_text "${_YAFFA_MESSAGES[$_yt_key]}" "$@"
+  else
+    _yt_text="message.$_yt_key"
+  fi
+  if [[ -n "$_yt_var" ]]; then
+    printf -v "$_yt_var" '%s' "$_yt_text"
+  else
+    printf '%s\n' "$_yt_text"
+  fi
+}
 
 # @description Print one requirement or runtime message to stderr, laid out by output.message
 # @param level string fix, warn or error
@@ -202,7 +246,9 @@ function _YaffaCall() {
   # not a replacement for `requires:`, which still catches this before ever
   # attempting the call.
   if ((rc == 127)); then
-    _YaffaMessage error "The specified command '$cmd' is not available! (Maybe NOT implemented if it's YAFFA sourced command!)"
+    local _text
+    _YaffaText -v _text command_not_available command "$cmd"
+    _YaffaMessage error "$_text"
   fi
   return $rc
 }
@@ -219,9 +265,10 @@ function _YaffaReqTest() {
   env) [[ -n "${!2}" ]] ;;
   expr) eval "$2" ;;
   *)
-  #    printf '  [error] unknown requirement type: %s\n' "$1" >&2
-    _YaffaMessage error "unknown requirement type: '$1'"
-    printf "Must be one of: file, dir, cmd, env, expr\n" >&2
+    local _text
+    _YaffaText -v _text unknown_requirement_type type "$1"
+    _YaffaMessage error "$_text"
+    _YaffaText requirement_types >&2
     return 2
     ;;
   esac
@@ -243,7 +290,7 @@ function _YaffaHelpAsked() {
 # @param target string What to check (see _YaffaReqTest)
 # @param fail_msg string Error text shown when the requirement is unmet
 # @param fix_run string Optional command run to fix an unmet requirement before giving up
-# @param fix_msg string Optional text shown while running fix_run (default: "Fixing: <target>")
+# @param fix_msg string Optional text shown while running fix_run (default: message.fixing, "Fixing: <target>")
 # @param fix_on_fail string What to do if the fix doesn't help: abort (default) or warn and continue
 function _YaffaReq() {
   local type="$1" target="$2" message="$3"
@@ -255,7 +302,8 @@ function _YaffaReq() {
   ((rc == 2)) && return 2 # malformed requirement: never satisfiable, never optional
 
   if [[ -n "$fix_run" ]]; then
-    _YaffaMessage fix "${fix_msg:-Fixing: $target}"
+    [[ -n "$fix_msg" ]] || _YaffaText -v fix_msg fixing target "$target"
+    _YaffaMessage fix "$fix_msg"
     if eval "$fix_run" && _YaffaReqTest "$type" "$target"; then
       return 0
     fi
@@ -364,7 +412,8 @@ if [[ -n "${YAFFA_INCL:-}" ]]; then
     if [[ -f "$_bs_f" ]]; then
       source "$_bs_f"
     else
-      printf '  [warn] no such alias group: %s\n' "$_bs_g" >&2
+      _YaffaText -v _bs_text no_alias_group group "$_bs_g"
+      _YaffaMessage warn "$_bs_text"
     fi
   done
 else
@@ -389,4 +438,4 @@ for _bs_f in "${_bs_user}/config/func/bash"/*.sh; do
   [[ -f "$_bs_f" ]] && source "$_bs_f"
 done
 
-unset _bs_func _bs_root _bs_user _bs_groups _bs_g _bs_f _bs_props _bs_line
+unset _bs_func _bs_root _bs_user _bs_groups _bs_g _bs_f _bs_props _bs_line _bs_text

@@ -66,7 +66,7 @@ function _YaffaInvoke
     }
     catch [System.Management.Automation.CommandNotFoundException]
     {
-        _YaffaMessage error "The specified command '$Cmd' is not available! (Maybe NOT implemented if it's YAFFA sourced command!)"
+        _YaffaMessage error (_YaffaText command_not_available @{ command = $Cmd })
     }
 }
 
@@ -184,8 +184,8 @@ function _YaffaReqTest
             return [bool](Invoke-Expression $Target)
         }
         default {
-            _YaffaMessage error "unknown requirement type: '$Type'"
-            Write-Host "Must be one of: file, dir, cmd, env, expr" -ForegroundColor Red
+            _YaffaMessage error (_YaffaText unknown_requirement_type @{ type = $Type })
+            Write-Host (_YaffaText requirement_types) -ForegroundColor Red
             return $null
         }
     }
@@ -245,7 +245,7 @@ function _YaffaReq
         }
         else
         {
-            "Fixing: $Target"
+            _YaffaText fixing @{ target = $Target }
         } )
         Invoke-Expression $FixRun
         if ((_YaffaReqTest $Type $Target) -eq $true)
@@ -290,15 +290,49 @@ function _YaffaProperty
             $k, $v = $line -split '=', 2
             if ($k.Trim() -eq $Key)
             {
-                $value = $v.Trim()
-                if ($value.Length -ge 2 -and $value.StartsWith('"') -and $value.EndsWith('"'))
-                {
-                    $value = $value.Substring(1, $value.Length - 2)
-                }
+                $value = _YaffaPropertyValue $v
             }
         }
     }
     $value
+}
+
+<#
+  .SYNOPSIS
+    A generator.properties value from what follows the '=': trimmed, or exactly what's between "quotes".
+  .PARAMETER Raw
+    The text after the '='.
+  #>
+function _YaffaPropertyValue
+{
+    param([string]$Raw)
+    $value = $Raw.Trim()
+    if ($value.Length -ge 2 -and $value.StartsWith('"') -and $value.EndsWith('"'))
+    {
+        $value = $value.Substring(1, $value.Length - 2)
+    }
+    $value
+}
+
+<#
+  .SYNOPSIS
+    One of the functions' messages (message.<key> in generator.properties) with its <placeholders> filled in (in one pass; an unknown placeholder stays as written); a key the file doesn't have gives message.<key>.
+  .PARAMETER Key
+    The message's key without "message.", e.g. no_gradle_wrapper.
+  .PARAMETER Values
+    Placeholder names and values, e.g. @{ dir = '.' }.
+  #>
+function _YaffaText
+{
+    param([string]$Key, [hashtable]$Values = @{ })
+    if (-not $global:_YaffaMessages.ContainsKey($Key))
+    {
+        return "message.$Key"
+    }
+    [regex]::Replace($global:_YaffaMessages[$Key], '<([A-Za-z]+)>', {
+        param($m)
+        if ($Values.ContainsKey($m.Groups[1].Value)) { [string]$Values[$m.Groups[1].Value] } else { $m.Value }
+    })
 }
 
 <#
@@ -397,6 +431,20 @@ if (Test-Path -LiteralPath $_wsProps -PathType Leaf)
     }
     Remove-Variable _wsLine, _wsKey -ErrorAction Ignore
 }
+# The functions' messages (SPEC.md §4): every message.<key> of
+# generator.properties, read once here and returned by _YaffaText.
+$global:_YaffaMessages = @{ }
+if (Test-Path -LiteralPath $_wsProps -PathType Leaf)
+{
+    foreach ($_wsLine in Get-Content -LiteralPath $_wsProps -Encoding UTF8)
+    {
+        if ($_wsLine -match '^\s*message\.([A-Za-z0-9_]+)\s*=(.*)$')
+        {
+            $global:_YaffaMessages[$Matches[1]] = _YaffaPropertyValue $Matches[2]
+        }
+    }
+    Remove-Variable _wsLine -ErrorAction Ignore
+}
 Remove-Variable _wsProps
 
 <#
@@ -474,21 +522,33 @@ function yaffa_main
             {
                 continue
             }
+            # A group is a module (alias_<group>.psd1, YAFFA-K) or a plain script
+            # (alias_<group>.ps1, YAFFA-P) — SPEC.md §3.6.
+            $_wsM = Join-Path $_wsRoot "alias_$_wsG.psd1"
             $_wsF = Join-Path $_wsRoot "alias_$_wsG.ps1"
-            _YaffaInfo "YAFFA in 'incl.ps1'!XXXX 0=> $_wsF"
-            if (Test-Path -LiteralPath $_wsF)
+            _YaffaInfo "YAFFA in 'incl.ps1'!XXXX 0=> $_wsM / $_wsF"
+            if (Test-Path -LiteralPath $_wsM)
+            {
+                Import-Module $_wsM -Global -Force
+            }
+            elseif (Test-Path -LiteralPath $_wsF)
             {
                 . $_wsF
             }
             else
             {
-                Write-Host "  [warn] no such alias group: $_wsG" -ForegroundColor Yellow
+                _YaffaMessage warn (_YaffaText no_alias_group @{ group = $_wsG })
             }
         }
     }
     else
     {
         _YaffaInfo "YAFFA in 'incl.ps1'!XXXX YAFFA_INCL NOT FOUND! Loading all available aliases!"
+        foreach ($_wsM in (Get-ChildItem -Path $_wsRoot -Filter 'alias_*.psd1' -File -ErrorAction SilentlyContinue))
+        {
+            _YaffaInfo "YAFFA in 'incl.ps1'!XXXX 1=> $( $_wsM.FullName )"
+            Import-Module $_wsM.FullName -Global -Force
+        }
         foreach ($_wsF in (Get-ChildItem -Path $_wsRoot -Filter 'alias_*.ps1' -File -ErrorAction SilentlyContinue))
         {
             _YaffaInfo "YAFFA in 'incl.ps1'!XXXX 1=> $( $_wsF.FullName )"
@@ -522,7 +582,7 @@ function yaffa_main
         . $_wsF.FullName
     }
 
-    Remove-Variable _wsFunc, _wsRoot, _wsUser, _wsG, _wsF -ErrorAction Ignore
+    Remove-Variable _wsFunc, _wsRoot, _wsUser, _wsG, _wsF, _wsM -ErrorAction Ignore
 }
 
 . yaffa_main

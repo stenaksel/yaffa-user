@@ -2,6 +2,13 @@
 # Generated content — do not edit directly.
 # Edit alias_my.yaml and re-run YAFFA generator.
 
+# Check that git is on PATH
+_alias_func_req_git() {
+  local _yaffa_func_caller="$1"; shift
+  _YaffaHelpAsked "$@" || _YaffaReq cmd "git" "git not on PATH — install the" "" "" abort || return 1
+}
+alias req_git='_alias_func_req_git req_git'
+
 # Show repository or global options
 alias gconf='_YaffaCall gconf '\''git config --list --show-origin'\'' '\''Show repository or global options'\'''
 
@@ -68,3 +75,19 @@ _alias_func_tdd() {
   fi
 }
 alias tdd='_alias_func_tdd tdd'
+
+# Git .dotfile actions
+_alias_func_dot() {
+  local _yaffa_func_caller="$1"; shift
+  _YaffaHelpAsked "$@" || _YaffaReq cmd "git" "git not on PATH — install the" "" "" abort || return 1
+  _YaffaCall "$_yaffa_func_caller" 'git --git-dir=$HOME/.dotfiles --work-tree=$HOME' 'Git .dotfile actions' "$@"
+}
+alias dot='_alias_func_dot dot'
+
+# Git .dotfiles actions
+_alias_func_dot-init() {
+  local _yaffa_func_caller="$1"; shift
+  _YaffaHelpAsked "$@" || _YaffaReq cmd "git" "git not on PATH — install the" "" "" abort || return 1
+  _YaffaCall "$_yaffa_func_caller" 'git init --bare $HOME/.dotfiles' 'Git .dotfiles actions' "$@"
+}
+alias dot-init='_alias_func_dot-init dot-init'

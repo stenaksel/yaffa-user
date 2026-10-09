@@ -42,7 +42,7 @@ Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 
 ## Aliases
 
-### Default - some common aliases (`alias_default.ps1`)
+### Default - some common aliases (`alias_default`)
 
 | Alias | Command | Description |
 |---|---|---|
@@ -57,170 +57,7 @@ Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 | `shell_` | `(Get-Process -Id $PID).MainModule.FileVersionInfo.…` | Display shell version information |
 | `term_` | `(Get-Process -Id $PID).MainModule.FileVersionInfo.…` | Display shell version information |
 
-### Docker aliases (`alias_docker.ps1`)
-
-| Alias | Command | Description |
-|---|---|---|
-| `drmf` | `docker container rm -f` | Force the removal of a running container (uses SIGKILL) |
-| `dclft` | `docker compose logs -f --tail 0` | Follow only new log output (no history) |
-
-### GitHub CLI aliases (`alias_gh.ps1`)
-
-| Alias | Command | Description |
-|---|---|---|
-| `ghst` | `gh status` | Show your assigned issues, review requests, mentions and notifications across repositories |
-| `ghb` | `gh browse` | Open the current repository (or a file, issue or PR number) in the browser |
-| `ghrv` | `gh repo view` | Show the current repository's description and README (--web to open it) |
-| `ghrc` | `gh repo clone` | Clone a GitHub repository (e.g. 'ghrc owner/repo') |
-| `ghprl` | `gh pr list` | List the open pull requests in the current repository |
-| `ghprs` | `gh pr status` | Show the status of your pull requests and the current branch's |
-| `ghprv` | `gh pr view` | Show the current branch's pull request (or one by number) |
-| `ghprw` | `gh pr view --web` | Open the current branch's pull request (or one by number) in the browser |
-| `ghprc` | `gh pr create` | Create a pull request for the current branch |
-| `ghprcf` | `gh pr create --fill` | Create a pull request, taking the title and body from the commits |
-| `ghprco` | `gh pr checkout` | Check out a pull request's branch locally (e.g. 'ghprco 42') |
-| `ghprd` | `gh pr diff` | Show the changes in the current branch's pull request (or one by number) |
-| `ghprk` | `gh pr checks` | Show the CI check results of the current branch's pull request |
-| `ghprm` | `gh pr merge` | Merge the current branch's pull request (or one by number) |
-| `ghil` | `gh issue list` | List the open issues in the current repository |
-| `ghiv` | `gh issue view` | Show an issue (e.g. 'ghiv 42') |
-| `ghic` | `gh issue create` | Create an issue |
-| `ghrunl` | `gh run list` | List recent GitHub Actions workflow runs |
-| `ghrunv` | `gh run view` | Show a workflow run's summary (--log for its log) |
-| `ghrunw` | `gh run watch` | Watch a workflow run until it finishes |
-
-### Git aliases (`alias_git.ps1`)
-
-| Alias | Command | Description |
-|---|---|---|
-| `a4g` | `` | Show all git related aliases (pretty) |
-| `a4g-` | `` | Show all NONE git related aliases (pretty) |
-| `gc` | `git commit` | Short alias for git commit |
-| `glg` | `git log --pretty=format:'%C(red)%h%Creset -%C(yell…` | Detailed decorated git log with author and relative date (Use 'Q' to quit listing th log) |
-| `gs` | `git status` | Displays the current state of your Git working directory and staging area |
-| `gss` | `git status -sb` | Displays in short form the current state of your Git working directory and staging area |
-| `gdh` | `git diff HEAD` | Show all changes since the last commit (staged and unstaged combined) |
-| `gdc` | `git diff --staged` | Show staged changes (difference between the index and the last commit) — what would be committed |
-| `gdss` | `git diff --staged --stat` | Show the total amount of additions or deletions |
-| `gcob` | `git checkout -b` | Create and switch to a new branch |
-| `gst` | `git stash` | Stash uncommitted changes |
-| `gcm` | `git commit -m` | Commit with an inline message |
-| `gca` | `git commit --amend` | Amend the most recent commit |
-| `glast` | `git log -1 HEAD` | Show the most recent commit |
-| `gundo` | `git reset --soft HEAD~1` | Undo the last commit but keep the changes staged |
-| `gclean` | `git clean -fd` | Remove untracked files and directories — irreversible |
-
-### Gradle aliases (`alias_gradle.ps1`)
-
-| Alias | Command | Description |
-|---|---|---|
-| `gr` | `./gradlew` | Run the Gradle wrapper with the given tasks/options (e.g. 'gr run') |
-| `grci` | `./gradlew clean build publishToMavenLocal` | "Clean Install" - Standard project build with clean, compile, test, and local (Maven) install (maven-publish plugin) |
-| `grci-` | `./gradlew clean build publishToMavenLocal -x test` | "Clean Install (no tests)" - Fast project build skipping test execution |
-| `grcb` | `./gradlew clean build` | "clean build" - Package the project (e.g. JAR) without installing to local repository |
-| `grp` | `./gradlew clean build` | "clean build" - Package the project (e.g. JAR) without installing to local repository |
-| `grcu-d` | `./gradlew dependencyUpdates` | Gradle Check Updates - Dependencies and plugins (ben-manes versions plugin) |
-| `grcu` | `./gradlew dependencyUpdates` | Gradle Check Updates - Dependencies and plugins (ben-manes versions plugin) |
-| `grddu` | `./gradlew dependencyUpdates` | Gradle Check Updates - Dependencies and plugins (ben-manes versions plugin) |
-| `grd` | `./gradlew dependencies` | Display the dependency tree for debugging library conflicts |
-| `grdt` | `./gradlew dependencies` | Display the dependency tree for debugging library conflicts |
-| `gprops` | `./gradlew properties` | Gradle Properties - displays the project's resolved properties |
-|  |  | (the closest Gradle counterpart of Maven's effective POM). |
-|  |  | (==> Use alias 'gpropss' to save it to the temp directory) |
-| `gpropss` | `./gradlew properties > temp/gradle-properties.txt` | Gradle Properties Save - Saves the project properties to temp/gradle-properties.txt |
-| `gt` | `./gradlew test` | Run unit tests only |
-| `gtasks` | `./gradlew tasks` | List the tasks available in this project |
-| `gbe` | `./gradlew buildEnvironment` | Display the build script classpath (plugins and their versions) |
-| `gstop` | `./gradlew --stop` | Stop all running Gradle daemons |
-| `grpp` | `python -m webbrowser https://plugins.gradle.org/` | Open: Gradle Plugin Portal |
-| `gpps` | `python -m webbrowser https://plugins.gradle.org/` | Open: Gradle Plugin Portal |
-
-### Helm aliases (`alias_helm.ps1`)
-
-| Alias | Command | Description |
-|---|---|---|
-| `hls` | `helm list` | List the releases in the current namespace |
-| `hst` | `helm status` | Show the status of a release |
-| `hrb` | `helm rollback` | Roll a release back to a previous revision (e.g. 'hrb my-app 2') |
-| `hrepu` | `helm repo update` | Update the information on available charts from the chart repositories |
-
-### Kubernetes (`alias_k8s.ps1`)
-
-| Alias | Command | Description |
-|---|---|---|
-| `kg` | `kubectl get` | Get one or more resources (e.g. 'kg pods') |
-| `kgpw` | `kubectl get pods -o wide` | List pods with extra detail (node, IP) |
-| `kgn` | `kubectl get nodes` | List cluster nodes |
-| `kd` | `kubectl describe` | Show detailed state of a resource (e.g. 'kd pod my-pod') |
-| `kex` | `kubectl exec -it` | Open an interactive shell/command in a pod (e.g. 'kex my-pod -- sh') |
-| `kctx` | `kubectl config get-contexts` | List available kubeconfig contexts |
-| `kuc` | `kubectl config use-context` | Switch the active kubeconfig context |
-| `kns` | `kubectl config set-context --current --namespace` | Switch the active namespace for the current context |
-| `ktop` | `kubectl top nodes` | Show CPU/memory usage per node — requires metrics-server |
-| `ktopp` | `kubectl top pods` | Show CPU/memory usage per pod — requires metrics-server |
-| `krr` | `kubectl rollout restart` | Restart a deployment/statefulset (e.g. 'krr deployment my-app') |
-| `kcsc` | `kubectl scale` | Scale a resource (e.g. 'kcsc deployment my-app --replicas=3') |
-| `ksc` | `kubectl config set-context` | Create or modify a kubeconfig context entry |
-| `kev` | `kubectl get events --sort-by=.metadata.creationTim…` | List cluster events, oldest first |
-
-### Kotlin aliases (`alias_kt.ps1`)
-
-| Alias | Command | Description |
-|---|---|---|
-| `kotlin-version` | `kotlin_project_version` | Detect the Kotlin version configured by the Gradle or Maven project in the current directory |
-| `version-kotlin` | `kotlin_project_version` | Detect the Kotlin version configured by the Gradle or Maven project in the current directory |
-| `ver-kt` | `kotlin_project_version` | Detect the Kotlin version configured by the Gradle or Maven project in the current directory |
-| `kt_` | `kotlin_project_version` | Detect the Kotlin version configured by the Gradle or Maven project in the current directory |
-| `kotlin_` | `kotlin_project_version` | Detect the Kotlin version configured by the Gradle or Maven project in the current directory |
-| `ktlc` | `pom.xml: mvn ktlint:check · gradlew: ./gradlew ktl…` | Check your Kotlin sources for code style violations (Maven or Gradle project) |
-| `ktlf` | `pom.xml: mvn ktlint:format · gradlew: ./gradlew kt…` | Format your Kotlin sources (Maven or Gradle project) |
-| `ktlr` | `pom.xml: mvn ktlint:ktlint · gradlew: ./gradlew kt…` | Generate project report of code style violations (Maven or Gradle project) |
-
-### Maven aliases (`alias_mvn.ps1`)
-
-| Alias | Command | Description |
-|---|---|---|
-| `mci` | `mvn clean install` | Standard project build with clean, compile, test, and local install |
-| `mcist` | `mvn clean install -DskipTests` | Fast project build skipping test execution |
-| `mcp` | `mvn clean package` | Package the project (e.g. JAR) without installing to local repository |
-| `mcu-d` | `mvn versions:display-dependency-updates` | Maven Check Updates - Dependencies |
-| `mcu` | `mvn versions:display-dependency-updates` | Maven Check Updates - Dependencies |
-| `mddu` | `mvn versions:display-dependency-updates` | Maven Check Updates - Dependencies |
-| `mcu-p` | `mvn versions:display-plugin-updates` | Maven Check Updates - Plugins |
-| `mpu` | `mvn versions:display-plugin-updates` | Maven Check Updates - Plugins |
-| `mdpu` | `mvn versions:display-plugin-updates` | Maven Check Updates - Plugins |
-| `mdt` | `mvn dependency:tree` | Display the dependency tree for debugging library conflicts |
-| `mep` | `mvn help:effective-pom` | Maven Effective-Pom - displays the final, fully merged XML configuration |
-|  |  | that Maven actually uses to build your project. |
-|  |  | It resolves all inheritance from the Maven Super POM, |
-|  |  | processes properties interpolation, merges parent POMs, |
-|  |  | and factors in any active build profiles. |
-|  |  | (==> Use alias 'meps' to save it to the temp directory) |
-| `meps` | `mvn help:effective-pom > temp/effective-pom.xml` | Maven Effective-Pom Save - Saves the effective POM to temp/effective-pom.xml |
-| `mvnt` | `mvn test` | Run unit tests only |
-
-### npm aliases (`alias_npm.ps1`)
-
-| Alias | Command | Description |
-|---|---|---|
-| `nci` | `npm ci` | "Clean Install" - Install exactly the dependencies in package-lock.json, removing node_modules first |
-| `ncp` | `npm pack` | Package the project into a tarball (.tgz) without publishing it |
-| `ncu-d` | `npm outdated` | npm Check Updates - list installed packages with newer versions available |
-| `npmo` | `npm outdated` | npm Check Updates - list installed packages with newer versions available |
-| `nddu` | `npm outdated` | npm Check Updates - list installed packages with newer versions available |
-| `npmis` | `npm i -S` | Install packages and save them to dependencies in package.json |
-| `npmid` | `npm i -D` | Install packages and save them to devDependencies in package.json |
-| `npmif` | `npm i -f` | Install, forcing npm to fetch remote resources even if a local copy exists on disk |
-| `npmu` | `npm update` | Update the installed packages to the latest versions their ranges allow |
-| `npmr` | `npm run` | Run a script from package.json (e.g. 'npmr lint'; without a name, lists them) |
-| `npml` | `npm list` | List the installed packages |
-| `npml0` | `npm ls --depth=0` | List the top-level installed packages only |
-| `npmse` | `npm search` | Search the registry for packages |
-| `npmv` | `npm -v` | Show the npm version |
-| `npminit` | `npm init` | Create a package.json for a new project |
-| `npmp` | `npm publish` | Publish the package to the registry |
-
-### Docker Compose aliases (Oh My Zsh) (`alias_omz_docker-compose.ps1`)
+### Docker Compose aliases (Oh My Zsh) (`alias_docker-compose_omz`)
 
 | Alias | Command | Description |
 |---|---|---|
@@ -247,7 +84,14 @@ Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 | `dcsts` | `docker compose stats` | Display real-time resource usage of the project's containers |
 | `dcv` | `docker compose version` | Show the Docker Compose version |
 
-### Docker aliases (Oh My Zsh) (`alias_omz_docker.ps1`)
+### Docker aliases (`alias_docker`)
+
+| Alias | Command | Description |
+|---|---|---|
+| `drmf` | `docker container rm -f` | Force the removal of a running container (uses SIGKILL) |
+| `dclft` | `docker compose logs -f --tail 0` | Follow only new log output (no history) |
+
+### Docker aliases (Oh My Zsh) (`alias_docker_omz`)
 
 | Alias | Command | Description |
 |---|---|---|
@@ -291,7 +135,53 @@ Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 | `dvprune` | `docker volume prune` | Remove all unused local volumes — irreversible |
 | `dsprune` | `docker system prune` | Remove all unused containers, networks and dangling images — irreversible |
 
-### Git aliases (Oh My Zsh) (`alias_omz_git.ps1`)
+### GitHub CLI aliases (`alias_gh`)
+
+| Alias | Command | Description |
+|---|---|---|
+| `ghst` | `gh status` | Show your assigned issues, review requests, mentions and notifications across repositories |
+| `ghb` | `gh browse` | Open the current repository (or a file, issue or PR number) in the browser |
+| `ghrv` | `gh repo view` | Show the current repository's description and README (--web to open it) |
+| `ghrc` | `gh repo clone` | Clone a GitHub repository (e.g. 'ghrc owner/repo') |
+| `ghprl` | `gh pr list` | List the open pull requests in the current repository |
+| `ghprs` | `gh pr status` | Show the status of your pull requests and the current branch's |
+| `ghprv` | `gh pr view` | Show the current branch's pull request (or one by number) |
+| `ghprw` | `gh pr view --web` | Open the current branch's pull request (or one by number) in the browser |
+| `ghprc` | `gh pr create` | Create a pull request for the current branch |
+| `ghprcf` | `gh pr create --fill` | Create a pull request, taking the title and body from the commits |
+| `ghprco` | `gh pr checkout` | Check out a pull request's branch locally (e.g. 'ghprco 42') |
+| `ghprd` | `gh pr diff` | Show the changes in the current branch's pull request (or one by number) |
+| `ghprk` | `gh pr checks` | Show the CI check results of the current branch's pull request |
+| `ghprm` | `gh pr merge` | Merge the current branch's pull request (or one by number) |
+| `ghil` | `gh issue list` | List the open issues in the current repository |
+| `ghiv` | `gh issue view` | Show an issue (e.g. 'ghiv 42') |
+| `ghic` | `gh issue create` | Create an issue |
+| `ghrunl` | `gh run list` | List recent GitHub Actions workflow runs |
+| `ghrunv` | `gh run view` | Show a workflow run's summary (--log for its log) |
+| `ghrunw` | `gh run watch` | Watch a workflow run until it finishes |
+
+### Git aliases (`alias_git`)
+
+| Alias | Command | Description |
+|---|---|---|
+| `a4g` | `` | Show all git related aliases (pretty) |
+| `a4g-` | `` | Show all NONE git related aliases (pretty) |
+| `gc` | `git commit` | Short alias for git commit |
+| `glg` | `git log --pretty=format:'%C(red)%h%Creset -%C(yell…` | Detailed decorated git log with author and relative date (Use 'Q' to quit listing th log) |
+| `gs` | `git status` | Displays the current state of your Git working directory and staging area |
+| `gss` | `git status -sb` | Displays in short form the current state of your Git working directory and staging area |
+| `gdh` | `git diff HEAD` | Show all changes since the last commit (staged and unstaged combined) |
+| `gdc` | `git diff --staged` | Show staged changes (difference between the index and the last commit) — what would be committed |
+| `gdss` | `git diff --staged --stat` | Show the total amount of additions or deletions |
+| `gcob` | `git checkout -b` | Create and switch to a new branch |
+| `gst` | `git stash` | Stash uncommitted changes |
+| `gcm` | `git commit -m` | Commit with an inline message |
+| `gca` | `git commit --amend` | Amend the most recent commit |
+| `glast` | `git log -1 HEAD` | Show the most recent commit |
+| `gundo` | `git reset --soft HEAD~1` | Undo the last commit but keep the changes staged |
+| `gclean` | `git clean -fd` | Remove untracked files and directories — irreversible |
+
+### Git aliases (Oh My Zsh) (`alias_git_omz`)
 
 | Alias | Command | Description |
 |---|---|---|
@@ -447,7 +337,41 @@ Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 | `gwch` | `git log --patch --abbrev-commit --pretty=medium --…` | Short alias for git log --patch --abbrev-commit --pretty=medium --raw |
 | `gwtmv` | `git worktree move` | Short alias for git worktree move |
 
-### Helm aliases (Oh My Zsh) (`alias_omz_helm.ps1`)
+### Gradle aliases (`alias_gradle`)
+
+| Alias | Command | Description |
+|---|---|---|
+| `gr` | `./gradlew` | Run the Gradle wrapper with the given tasks/options (e.g. 'gr run') |
+| `grci` | `./gradlew clean build publishToMavenLocal` | "Clean Install" - Standard project build with clean, compile, test, and local (Maven) install (maven-publish plugin) |
+| `grci-` | `./gradlew clean build publishToMavenLocal -x test` | "Clean Install (no tests)" - Fast project build skipping test execution |
+| `grcb` | `./gradlew clean build` | "clean build" - Package the project (e.g. JAR) without installing to local repository |
+| `grp` | `./gradlew clean build` | "clean build" - Package the project (e.g. JAR) without installing to local repository |
+| `grcu-d` | `./gradlew dependencyUpdates` | Gradle Check Updates - Dependencies and plugins (ben-manes versions plugin) |
+| `grcu` | `./gradlew dependencyUpdates` | Gradle Check Updates - Dependencies and plugins (ben-manes versions plugin) |
+| `grddu` | `./gradlew dependencyUpdates` | Gradle Check Updates - Dependencies and plugins (ben-manes versions plugin) |
+| `grd` | `./gradlew dependencies` | Display the dependency tree for debugging library conflicts |
+| `grdt` | `./gradlew dependencies` | Display the dependency tree for debugging library conflicts |
+| `gprops` | `./gradlew properties` | Gradle Properties - displays the project's resolved properties |
+|  |  | (the closest Gradle counterpart of Maven's effective POM). |
+|  |  | (==> Use alias 'gpropss' to save it to the temp directory) |
+| `gpropss` | `./gradlew properties > temp/gradle-properties.txt` | Gradle Properties Save - Saves the project properties to temp/gradle-properties.txt |
+| `gt` | `./gradlew test` | Run unit tests only |
+| `gtasks` | `./gradlew tasks` | List the tasks available in this project |
+| `gbe` | `./gradlew buildEnvironment` | Display the build script classpath (plugins and their versions) |
+| `gstop` | `./gradlew --stop` | Stop all running Gradle daemons |
+| `grpp` | `python -m webbrowser https://plugins.gradle.org/` | Open: Gradle Plugin Portal |
+| `gpps` | `python -m webbrowser https://plugins.gradle.org/` | Open: Gradle Plugin Portal |
+
+### Helm aliases (`alias_helm`)
+
+| Alias | Command | Description |
+|---|---|---|
+| `hls` | `helm list` | List the releases in the current namespace |
+| `hst` | `helm status` | Show the status of a release |
+| `hrb` | `helm rollback` | Roll a release back to a previous revision (e.g. 'hrb my-app 2') |
+| `hrepu` | `helm repo update` | Update the information on available charts from the chart repositories |
+
+### Helm aliases (Oh My Zsh) (`alias_helm_omz`)
 
 | Alias | Command | Description |
 |---|---|---|
@@ -457,7 +381,39 @@ Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 | `hun` | `helm uninstall` | Uninstall a release — irreversible |
 | `hse` | `helm search` | Search for charts (e.g. 'hse repo nginx' or 'hse hub nginx') |
 
-### Kubernetes (kubectl) aliases (Oh My Zsh) (`alias_omz_kubectl.ps1`)
+### Kubernetes (`alias_k8s`)
+
+| Alias | Command | Description |
+|---|---|---|
+| `kg` | `kubectl get` | Get one or more resources (e.g. 'kg pods') |
+| `kgpw` | `kubectl get pods -o wide` | List pods with extra detail (node, IP) |
+| `kgn` | `kubectl get nodes` | List cluster nodes |
+| `kd` | `kubectl describe` | Show detailed state of a resource (e.g. 'kd pod my-pod') |
+| `kex` | `kubectl exec -it` | Open an interactive shell/command in a pod (e.g. 'kex my-pod -- sh') |
+| `kctx` | `kubectl config get-contexts` | List available kubeconfig contexts |
+| `kuc` | `kubectl config use-context` | Switch the active kubeconfig context |
+| `kns` | `kubectl config set-context --current --namespace` | Switch the active namespace for the current context |
+| `ktop` | `kubectl top nodes` | Show CPU/memory usage per node — requires metrics-server |
+| `ktopp` | `kubectl top pods` | Show CPU/memory usage per pod — requires metrics-server |
+| `krr` | `kubectl rollout restart` | Restart a deployment/statefulset (e.g. 'krr deployment my-app') |
+| `kcsc` | `kubectl scale` | Scale a resource (e.g. 'kcsc deployment my-app --replicas=3') |
+| `ksc` | `kubectl config set-context` | Create or modify a kubeconfig context entry |
+| `kev` | `kubectl get events --sort-by=.metadata.creationTim…` | List cluster events, oldest first |
+
+### Kotlin aliases (`alias_kt`)
+
+| Alias | Command | Description |
+|---|---|---|
+| `kotlin-version` | `kotlin_project_version` | Detect the Kotlin version configured by the Gradle or Maven project in the current directory |
+| `version-kotlin` | `kotlin_project_version` | Detect the Kotlin version configured by the Gradle or Maven project in the current directory |
+| `ver-kt` | `kotlin_project_version` | Detect the Kotlin version configured by the Gradle or Maven project in the current directory |
+| `kt_` | `kotlin_project_version` | Detect the Kotlin version configured by the Gradle or Maven project in the current directory |
+| `kotlin_` | `kotlin_project_version` | Detect the Kotlin version configured by the Gradle or Maven project in the current directory |
+| `ktlc` | `pom.xml: mvn ktlint:check · gradlew: ./gradlew ktl…` | Check your Kotlin sources for code style violations (Maven or Gradle project) |
+| `ktlf` | `pom.xml: mvn ktlint:format · gradlew: ./gradlew kt…` | Format your Kotlin sources (Maven or Gradle project) |
+| `ktlr` | `pom.xml: mvn ktlint:ktlint · gradlew: ./gradlew kt…` | Generate project report of code style violations (Maven or Gradle project) |
+
+### Kubernetes (kubectl) aliases (Oh My Zsh) (`alias_kubectl_omz`)
 
 | Alias | Command | Description |
 |---|---|---|
@@ -495,7 +451,51 @@ Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 | `kpf` | `kubectl port-forward` | Forward a local port to a pod/service (e.g. 'kpf pod/my-pod 8080:80') |
 | `kcp` | `kubectl cp` | Copy files to or from a container (e.g. 'kcp my-pod:/tmp/log.txt ./log.txt') |
 
-### npm aliases (Oh My Zsh) (`alias_omz_npm.ps1`)
+### Maven aliases (`alias_mvn`)
+
+| Alias | Command | Description |
+|---|---|---|
+| `mci` | `mvn clean install` | Standard project build with clean, compile, test, and local install |
+| `mcist` | `mvn clean install -DskipTests` | Fast project build skipping test execution |
+| `mcp` | `mvn clean package` | Package the project (e.g. JAR) without installing to local repository |
+| `mcu-d` | `mvn versions:display-dependency-updates` | Maven Check Updates - Dependencies |
+| `mcu` | `mvn versions:display-dependency-updates` | Maven Check Updates - Dependencies |
+| `mddu` | `mvn versions:display-dependency-updates` | Maven Check Updates - Dependencies |
+| `mcu-p` | `mvn versions:display-plugin-updates` | Maven Check Updates - Plugins |
+| `mpu` | `mvn versions:display-plugin-updates` | Maven Check Updates - Plugins |
+| `mdpu` | `mvn versions:display-plugin-updates` | Maven Check Updates - Plugins |
+| `mdt` | `mvn dependency:tree` | Display the dependency tree for debugging library conflicts |
+| `mep` | `mvn help:effective-pom` | Maven Effective-Pom - displays the final, fully merged XML configuration |
+|  |  | that Maven actually uses to build your project. |
+|  |  | It resolves all inheritance from the Maven Super POM, |
+|  |  | processes properties interpolation, merges parent POMs, |
+|  |  | and factors in any active build profiles. |
+|  |  | (==> Use alias 'meps' to save it to the temp directory) |
+| `meps` | `mvn help:effective-pom > temp/effective-pom.xml` | Maven Effective-Pom Save - Saves the effective POM to temp/effective-pom.xml |
+| `mvnt` | `mvn test` | Run unit tests only |
+
+### npm aliases (`alias_npm`)
+
+| Alias | Command | Description |
+|---|---|---|
+| `nci` | `npm ci` | "Clean Install" - Install exactly the dependencies in package-lock.json, removing node_modules first |
+| `ncp` | `npm pack` | Package the project into a tarball (.tgz) without publishing it |
+| `ncu-d` | `npm outdated` | npm Check Updates - list installed packages with newer versions available |
+| `npmo` | `npm outdated` | npm Check Updates - list installed packages with newer versions available |
+| `nddu` | `npm outdated` | npm Check Updates - list installed packages with newer versions available |
+| `npmis` | `npm i -S` | Install packages and save them to dependencies in package.json |
+| `npmid` | `npm i -D` | Install packages and save them to devDependencies in package.json |
+| `npmif` | `npm i -f` | Install, forcing npm to fetch remote resources even if a local copy exists on disk |
+| `npmu` | `npm update` | Update the installed packages to the latest versions their ranges allow |
+| `npmr` | `npm run` | Run a script from package.json (e.g. 'npmr lint'; without a name, lists them) |
+| `npml` | `npm list` | List the installed packages |
+| `npml0` | `npm ls --depth=0` | List the top-level installed packages only |
+| `npmse` | `npm search` | Search the registry for packages |
+| `npmv` | `npm -v` | Show the npm version |
+| `npminit` | `npm init` | Create a package.json for a new project |
+| `npmp` | `npm publish` | Publish the package to the registry |
+
+### npm aliases (Oh My Zsh) (`alias_npm_omz`)
 
 | Alias | Command | Description |
 |---|---|---|
@@ -506,7 +506,36 @@ Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 | `npmrb` | `npm run build` | Run the project's build script |
 | `npmi` | `npm info` | Show information about a package from the registry (e.g. 'npmi react') |
 
-### Terraform aliases (Oh My Zsh) (`alias_omz_terraform.ps1`)
+### Python aliases (`alias_py`)
+
+| Alias | Command | Description |
+|---|---|---|
+| `pp` | `python -m pip` | Run pip for the current Python with the given arguments (e.g. 'pp install requests') |
+| `pvenv` | `python -m venv .venv` | Create a virtual environment in .venv |
+| `pva` | `.venv/Scripts: . .\.venv\Scripts\Activate.ps1 · .v…` | Activate the .venv virtual environment in the current shell |
+| `pci` | `pyproject.toml: python -m pip install -e . · requi…` | Install the project (editable, from pyproject.toml) or its requirements.txt |
+| `pcp` | `python -m build` | Package the project (sdist and wheel into dist/) — needs the 'build' package |
+| `pcu-d` | `python -m pip list --outdated` | Python Check Updates - list installed packages with newer versions available |
+| `pcu` | `python -m pip list --outdated` | Python Check Updates - list installed packages with newer versions available |
+| `pddu` | `python -m pip list --outdated` | Python Check Updates - list installed packages with newer versions available |
+| `pdt` | `python -m pipdeptree` | Display the dependency tree for debugging library conflicts — needs the 'pipdeptree' package |
+| `pfz` | `python -m pip freeze` | Pip Freeze - displays the exact installed package versions |
+|  |  | (the closest Python counterpart of Maven's effective POM). |
+|  |  | (==> Use alias 'pfzs' to save it to the temp directory) |
+| `pfzs` | `python -m pip freeze > temp/pip-freeze.txt` | Pip Freeze Save - Saves the installed package versions to temp/pip-freeze.txt |
+| `pt` | `python -m pytest` | Run the tests with pytest |
+| `plc` | `python -m ruff check .` | Check your Python sources for lint/code style violations — needs the 'ruff' package |
+| `plf` | `python -m ruff format .` | Format your Python sources — needs the 'ruff' package |
+| `pypi` | `python -m webbrowser https://pypi.org/` | Open: Python Package Index (PyPI) |
+
+### Terraform aliases (`alias_terraform`)
+
+| Alias | Command | Description |
+|---|---|---|
+| `tfaay` | `terraform apply -auto-approve` | Apply the changes WITHOUT asking for approval |
+| `tfday` | `terraform destroy -auto-approve` | Destroy all managed infrastructure WITHOUT asking for approval — irreversible |
+
+### Terraform aliases (Oh My Zsh) (`alias_terraform_omz`)
 
 | Alias | Command | Description |
 |---|---|---|
@@ -534,36 +563,7 @@ Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 | `tfwl` | `terraform workspace list` | List the workspaces |
 | `tfws` | `terraform workspace select` | Switch to another workspace (e.g. 'tfws staging') |
 
-### Python aliases (`alias_py.ps1`)
-
-| Alias | Command | Description |
-|---|---|---|
-| `pp` | `python -m pip` | Run pip for the current Python with the given arguments (e.g. 'pp install requests') |
-| `pvenv` | `python -m venv .venv` | Create a virtual environment in .venv |
-| `pva` | `.venv/Scripts: . .\.venv\Scripts\Activate.ps1 · .v…` | Activate the .venv virtual environment in the current shell |
-| `pci` | `pyproject.toml: python -m pip install -e . · requi…` | Install the project (editable, from pyproject.toml) or its requirements.txt |
-| `pcp` | `python -m build` | Package the project (sdist and wheel into dist/) — needs the 'build' package |
-| `pcu-d` | `python -m pip list --outdated` | Python Check Updates - list installed packages with newer versions available |
-| `pcu` | `python -m pip list --outdated` | Python Check Updates - list installed packages with newer versions available |
-| `pddu` | `python -m pip list --outdated` | Python Check Updates - list installed packages with newer versions available |
-| `pdt` | `python -m pipdeptree` | Display the dependency tree for debugging library conflicts — needs the 'pipdeptree' package |
-| `pfz` | `python -m pip freeze` | Pip Freeze - displays the exact installed package versions |
-|  |  | (the closest Python counterpart of Maven's effective POM). |
-|  |  | (==> Use alias 'pfzs' to save it to the temp directory) |
-| `pfzs` | `python -m pip freeze > temp/pip-freeze.txt` | Pip Freeze Save - Saves the installed package versions to temp/pip-freeze.txt |
-| `pt` | `python -m pytest` | Run the tests with pytest |
-| `plc` | `python -m ruff check .` | Check your Python sources for lint/code style violations — needs the 'ruff' package |
-| `plf` | `python -m ruff format .` | Format your Python sources — needs the 'ruff' package |
-| `pypi` | `python -m webbrowser https://pypi.org/` | Open: Python Package Index (PyPI) |
-
-### Terraform aliases (`alias_terraform.ps1`)
-
-| Alias | Command | Description |
-|---|---|---|
-| `tfaay` | `terraform apply -auto-approve` | Apply the changes WITHOUT asking for approval |
-| `tfday` | `terraform destroy -auto-approve` | Destroy all managed infrastructure WITHOUT asking for approval — irreversible |
-
-### YAFFA - regenerate your aliases (`alias_yaffa.ps1`)
+### YAFFA - regenerate your aliases (`alias_yaffa`)
 
 | Alias | Command | Description |
 |---|---|---|
@@ -575,15 +575,18 @@ Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 |  |  | from the project's config/ and your user folder's config/ (For help use: 'yaffa --help') |
 | `yaffa-k` | `yaffa_k` | Regenerate YAFFA (with Kotlin) - run from YAFFA root to regenerate your shell files (in <user folder>/gen) |
 |  |  | from the project's config/ and your user folder's config/ (For help use: 'yaffa --help') |
+| `yaffa-omz-import` | `import_omz` | Import Oh My Zsh plugins (with Kotlin) - run from YAFFA root to draft <user folder>/temp/import/omz/alias_<plugin>_omz.yaml |
+|  |  | for the plugins given, else for every plugin with a config/alias_<plugin>_omz.yaml. Review the drafts, then copy them to |
+|  |  | <user folder>/config/imported/omz/ yourself, or add --skip-review to copy them unreviewed (For help use: 'yaffa-omz-import --help') |
 
-### YAFFA - examples (`alias_yaffa_example.ps1`)
+### YAFFA - examples (`alias_yaffa_example`)
 
 | Alias | Command | Description |
 |---|---|---|
 | `greet` | `greet_person` | Print a greeting message |
 | `hi` | `greet_person` | Print a greeting message |
 
-### My - My own aliases (`alias_my.ps1`)
+### My - My own aliases (`alias_my`)
 
 | Alias | Command | Description |
 |---|---|---|
@@ -597,6 +600,8 @@ Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 | `jbps` | `python -m webbrowser https://package-search.jetbra…` | Open: (JetBrain) Package Search |
 | `bdd` | `pom.xml: mvn clean verify -PBDD · gradlew: ./gradl…` | Run the BDD (feature file) tests — Maven (BDD profile), Gradle (Cucumber runner) or pytest-bdd project |
 | `tdd` | `pom.xml: mvn clean test · gradlew: ./gradlew jvmTe…` | Run the unit (TDD) tests — Maven, Gradle or pytest project |
+| `dot` | `git --git-dir=$HOME/.dotfiles --work-tree=$HOME` | Git .dotfile actions |
+| `dot-init` | `git init --bare $HOME/.dotfiles` | Git .dotfiles actions |
 
 ## Functions (`func/`)
 
@@ -607,5 +612,6 @@ Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 | `kotlin_project_version <dir>` | `dir` — Directory to search (defaults to the current directory). | Detect the Kotlin version configured by the Gradle or Maven project in a directory. |
 | `histfind` | — | Search the full PSReadLine command history for entries containing the given text. |
 | `yaffa_k <options>` | `options` — Extra YAFFA-K options, passed on inside Gradle's --args (e.g. --help) | Regenerate gen/bash-stuff/ and gen/ps1-stuff/ with YAFFA-K (the Kotlin generator); run from the YAFFA root. |
+| `import_omz <plugins>` | `plugins` — Oh My Zsh plugins to import (default: every plugin with a config/alias_<plugin>_omz.yaml), and importer options such as --skip-review. | Draft Oh My Zsh alias files with YAFFA-K's importer into <user folder>/temp/import/omz/; run from the YAFFA root. |
 | `informExistFolder <folderInfo> <folderName>` | `folderInfo` — Description of the folder, used in the warning (e.g. 'YAFFA user folder')., `folderName` — Path of the folder to check; '~' and relative paths are expanded. | Warn if a folder doesn't exist; returns $true if it exists, $false otherwise. |
 | `Format-HomePath` | — | Shorten a path for display by replacing a leading $HOME with '~'. |

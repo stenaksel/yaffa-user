@@ -4,6 +4,13 @@ title: My - My own aliases
 # outside the repo. An alias here with the same name as a project alias
 # replaces it. You can splice the project's requirements (e.g. req_python).
 
+requirements:
+  - name: req_git
+    description: Check that git is on PATH
+    requires:
+      - command: git
+        fail: git not on PATH — install the
+
 aliases:
   - name: a4g
     description: Show all git related aliases (pretty)
@@ -68,4 +75,16 @@ aliases:
           use: python -m pytest tests
       else: No Maven, Gradle or pytest project found here — run 'tdd' from a project root
     description: Run the unit (TDD) tests — Maven, Gradle or pytest project
+
+  - name: dot
+    command: git --git-dir=$HOME/.dotfiles --work-tree=$HOME
+    description: "Git .dotfile actions"
+    requires:
+      - req_git
+
+  - name: dot-init
+    command: git init --bare $HOME/.dotfiles
+    description: "Git .dotfiles actions"
+    requires:
+      - req_git
 

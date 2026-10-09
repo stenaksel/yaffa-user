@@ -1,5 +1,5 @@
 # Generated content — do not edit directly.
-# Edit alias_omz_terraform.yaml and re-run YAFFA generator.
+# Edit alias_terraform_omz.yaml and re-run YAFFA generator.
 
 # Check that terraform is on PATH
 function _alias_func_req_omz_terraform {

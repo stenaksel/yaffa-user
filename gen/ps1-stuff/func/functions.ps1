@@ -84,7 +84,7 @@ function kotlin_project_version([string]$dir = ".")
             Write-Output "Kotlin $version (Gradle: $gradleFile)"
             return
         }
-        Write-Warning "Gradle project found in '$dir' but no Kotlin version detected"
+        Write-Warning (_YaffaText no_kotlin_version @{ build = 'Gradle'; dir = $dir })
         return
     }
 
@@ -144,11 +144,11 @@ function kotlin_project_version([string]$dir = ".")
             }
         }
 
-        Write-Warning "Maven project found in '$dir' but no Kotlin version detected"
+        Write-Warning (_YaffaText no_kotlin_version @{ build = 'Maven'; dir = $dir })
         return
     }
 
-    Write-Warning "No Gradle or Maven project found in '$dir'"
+    Write-Warning (_YaffaText no_kotlin_project @{ dir = $dir })
 }
 
 # Source - https://superuser.com/a/1509327
@@ -178,7 +178,30 @@ function histfind
 #>
 function yaffa_k
 {
+    if (-not (Test-Path -LiteralPath .\YAFFA-K\gradlew.bat -PathType Leaf))
+    {
+        Write-Warning (_YaffaText no_gradle_wrapper @{ wrapper = 'YAFFA-K\gradlew.bat' })
+        return
+    }
     & .\YAFFA-K\gradlew.bat -p YAFFA-K -q run "--args=generate $args"
+}
+
+<#
+.SYNOPSIS
+  Draft Oh My Zsh alias files with YAFFA-K's importer into <user folder>/temp/import/omz/; run from the YAFFA root.
+.DESCRIPTION
+  Like yaffa_k: the importer's arguments must go inside Gradle's --args.
+.PARAMETER plugins
+  Oh My Zsh plugins to import (default: every plugin with a config/alias_<plugin>_omz.yaml), and importer options such as --skip-review.
+#>
+function import_omz
+{
+    if (-not (Test-Path -LiteralPath .\YAFFA-K\gradlew.bat -PathType Leaf))
+    {
+        Write-Warning (_YaffaText no_gradle_wrapper @{ wrapper = 'YAFFA-K\gradlew.bat' })
+        return
+    }
+    & .\YAFFA-K\gradlew.bat -p YAFFA-K -q run "--args=import-omz $args"
 }
 
 <#

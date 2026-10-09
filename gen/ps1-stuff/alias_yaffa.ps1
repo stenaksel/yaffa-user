@@ -13,12 +13,6 @@ function _alias_func_req_python {
 }
 Set-Alias -Name 'req_python' -Value _alias_func_req_python -Option AllScope -Force
 
-# Check that Gradle is on PATH
-function _alias_func_req_gradle {
-  if (-not (_YaffaHelpAsked @args) -and -not (_YaffaReq 'cmd' 'gradlew' 'gradlew not on PATH — install Gradle first' '' '' 'abort')) { return }
-}
-Set-Alias -Name 'req_gradle' -Value _alias_func_req_gradle -Option AllScope -Force
-
 # Regenerate YAFFA - run from YAFFA root to regenerate your shell files in <user folder>/gen (default ~/.yaffa/gen)
 # from the project's config/ and your user folder's config/ (For help use: 'yaffa --help')
 function _alias_func_yaffa {
@@ -52,3 +46,16 @@ from the project''s config/ and your user folder''s config/ (For help use: ''yaf
 ' @args
 }
 Set-Alias -Name 'yaffa-k' -Value _alias_func_yaffa-k -Option AllScope -Force
+
+# Import Oh My Zsh plugins (with Kotlin) - run from YAFFA root to draft <user folder>/temp/import/omz/alias_<plugin>_omz.yaml
+# for the plugins given, else for every plugin with a config/alias_<plugin>_omz.yaml. Review the drafts, then copy them to
+# <user folder>/config/imported/omz/ yourself, or add --skip-review to copy them unreviewed (For help use: 'yaffa-omz-import --help')
+function _alias_func_yaffa-omz-import {
+  if (-not (_YaffaHelpAsked @args) -and -not (_YaffaReq 'env' 'YAFFA_USER_FOLDER' 'The YAFFA environment variable YAFFA_USER_FOLDER must be specified (see documentation)!' '' '' 'abort')) { return }
+  if (-not (_YaffaHelpAsked @args) -and -not (_YaffaReq 'file' 'YAFFA-K/src/jvmMain/kotlin/yaffa/cli/OmzImport.kt' 'To import Oh My Zsh plugins you must be in the root YAFFA folder!' '' '' 'abort')) { return }
+  _YaffaCall 'yaffa-omz-import' 'import_omz' 'Import Oh My Zsh plugins (with Kotlin) - run from YAFFA root to draft <user folder>/temp/import/omz/alias_<plugin>_omz.yaml
+for the plugins given, else for every plugin with a config/alias_<plugin>_omz.yaml. Review the drafts, then copy them to
+<user folder>/config/imported/omz/ yourself, or add --skip-review to copy them unreviewed (For help use: ''yaffa-omz-import --help'')
+' @args
+}
+Set-Alias -Name 'yaffa-omz-import' -Value _alias_func_yaffa-omz-import -Option AllScope -Force

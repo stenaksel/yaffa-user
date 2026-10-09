@@ -1,5 +1,5 @@
 # Generated content — do not edit directly.
-# Edit alias_omz_docker.yaml and re-run YAFFA generator.
+# Edit alias_docker_omz.yaml and re-run YAFFA generator.
 
 # Check that docker is on PATH
 function _alias_func_req_omz_docker {

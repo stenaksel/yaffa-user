@@ -1,6 +1,6 @@
 # shellcheck shell=bash
 # Generated content — do not edit directly.
-# Edit alias_omz_npm.yaml and re-run YAFFA generator.
+# Edit alias_npm_omz.yaml and re-run YAFFA generator.
 
 # Check that npm is on PATH
 _alias_func_req_omz_npm() {

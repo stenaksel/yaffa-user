@@ -1,6 +1,12 @@
 # Generated content — do not edit directly.
 # Edit alias_my.yaml and re-run YAFFA generator.
 
+# Check that git is on PATH
+function _alias_func_req_git {
+  if (-not (_YaffaHelpAsked @args) -and -not (_YaffaReq 'cmd' 'git' 'git not on PATH — install the' '' '' 'abort')) { return }
+}
+Set-Alias -Name 'req_git' -Value _alias_func_req_git -Option AllScope -Force
+
 # Open: Maven Central Repository Search
 function _alias_func_mrep {
   if (-not (_YaffaHelpAsked @args) -and -not (_YaffaReq 'cmd' 'python' 'python not on PATH — install Python first' '' '' 'abort')) { return }
@@ -57,3 +63,17 @@ function _alias_func_tdd {
   }
 }
 Set-Alias -Name 'tdd' -Value _alias_func_tdd -Option AllScope -Force
+
+# Git .dotfile actions
+function _alias_func_dot {
+  if (-not (_YaffaHelpAsked @args) -and -not (_YaffaReq 'cmd' 'git' 'git not on PATH — install the' '' '' 'abort')) { return }
+  _YaffaCall 'dot' 'git --git-dir=$HOME/.dotfiles --work-tree=$HOME' 'Git .dotfile actions' @args
+}
+Set-Alias -Name 'dot' -Value _alias_func_dot -Option AllScope -Force
+
+# Git .dotfiles actions
+function _alias_func_dot-init {
+  if (-not (_YaffaHelpAsked @args) -and -not (_YaffaReq 'cmd' 'git' 'git not on PATH — install the' '' '' 'abort')) { return }
+  _YaffaCall 'dot-init' 'git init --bare $HOME/.dotfiles' 'Git .dotfiles actions' @args
+}
+Set-Alias -Name 'dot-init' -Value _alias_func_dot-init -Option AllScope -Force

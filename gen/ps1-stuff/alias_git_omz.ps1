@@ -1,5 +1,5 @@
 # Generated content — do not edit directly.
-# Edit alias_omz_git.yaml and re-run YAFFA generator.
+# Edit alias_git_omz.yaml and re-run YAFFA generator.
 
 # Check that git is on PATH
 function _alias_func_req_omz_git {
