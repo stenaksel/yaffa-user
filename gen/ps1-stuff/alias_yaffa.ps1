@@ -13,11 +13,11 @@ function _alias_func_req_python {
 }
 Set-Alias -Name 'req_python' -Value _alias_func_req_python -Option AllScope -Force
 
-# Regenerate YAFFA - run from YAFFA root to regenerate your shell files in <user folder>/gen (default ~/.yaffa/gen)
+# Regenerate YAFFA (=> yaffa-p) - run from YAFFA root to regenerate your shell files in <user folder>/gen (default ~/.yaffa/gen)
 # from the project's config/ and your user folder's config/ (For help use: 'yaffa --help')
 function _alias_func_yaffa {
   if (-not (_YaffaHelpAsked @args) -and -not (_YaffaReq 'env' 'YAFFA_USER_FOLDER' 'The YAFFA environment variable YAFFA_USER_FOLDER must be specified (see documentation)!' '' '' 'abort')) { return }
-  _YaffaCall 'yaffa' 'yaffa-p' 'Regenerate YAFFA - run from YAFFA root to regenerate your shell files in <user folder>/gen (default ~/.yaffa/gen)
+  _YaffaCall 'yaffa' 'yaffa-p' 'Regenerate YAFFA (=> yaffa-p) - run from YAFFA root to regenerate your shell files in <user folder>/gen (default ~/.yaffa/gen)
 from the project''s config/ and your user folder''s config/ (For help use: ''yaffa --help'')
 ' @args
 }
