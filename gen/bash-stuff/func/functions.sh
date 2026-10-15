@@ -3,11 +3,13 @@
 
 # @description Create a directory and immediately cd into it
 # @param dir string Directory path to create and enter
+
 function mkcd() {
   mkdir -p "$1" && cd "$1"
 }
 
 # @description Print the OS user's full name (e.g. "Sten Aksel Heien"), or the login name when none is set
+
 function _user_full_name() {
   local login="${USER:-${USERNAME:-$(id -un)}}" name="" logon
   case "$OSTYPE" in
@@ -28,6 +30,7 @@ function _user_full_name() {
 
 # @description Print a greeting message
 # @param names string One or more names to greet (defaults to the OS user's full name)
+
 function greet_person() { # example function for alias "greet"
   local joined
   (($#)) || set -- "$(_user_full_name)"
@@ -38,6 +41,7 @@ function greet_person() { # example function for alias "greet"
 
 # @description Detect the Kotlin version configured by the Gradle or Maven project in a directory
 # @param dir string Directory to search (defaults to the current directory)
+
 function kotlin_project_version() {
   local dir="${1:-.}" file version
 
@@ -110,6 +114,7 @@ function kotlin_project_version() {
 # @description Regenerate gen/bash-stuff/ and gen/ps1-stuff/ with YAFFA-P (the Python generator); from any folder
 # @param variable string The name of the environment variable holding the YAFFA source folder (e.g. YAFFA_HOME_FOLDER)
 # @param options string generate's options (e.g. bash, --help)
+
 function yaffa_p() {
   local variable="$1"
   shift
@@ -124,6 +129,7 @@ function yaffa_p() {
 # @description Regenerate gen/bash-stuff/ and gen/ps1-stuff/ with YAFFA-K (the Kotlin generator), or run its include-docs or import-omz command; from any folder
 # @param variable string The name of the environment variable holding the YAFFA source folder (e.g. YAFFA_HOME_FOLDER)
 # @param options string Extra YAFFA-K options, passed on inside Gradle's --args (e.g. --help); a first include-docs or import-omz runs that command instead of generate
+
 function yaffa_k() {
   # Gradle only hands the app what's inside --args="...", so extra options
   # must go in there — appended after the command they'd reach Gradle itself.
@@ -156,6 +162,7 @@ function yaffa_k() {
 # @description Draft Oh My Zsh alias files with YAFFA-K's importer into <user folder>/temp/import/omz/; from any folder
 # @param variable string The name of the environment variable holding the YAFFA source folder (e.g. YAFFA_HOME_FOLDER)
 # @param plugins string Oh My Zsh plugins to import (default: every plugin with a config/alias_<plugin>_omz.yaml), and importer options such as --skip-review
+
 function import_omz() {
   # Like yaffa_k: the importer's arguments must go inside Gradle's --args.
   local variable="$1"
@@ -170,6 +177,7 @@ function import_omz() {
 
 # @description Write each docs/ template's output with files included, with YAFFA-K's include-docs (e.g. README.md from docs/README.md); run from the YAFFA root
 # @param options string Templates to write, by name in docs/ (e.g. README) or path (default: every docs/*.md with an output line), and include-docs options such as --check
+
 function include_docs() {
   # Like yaffa_k: the arguments must go inside Gradle's --args.
   if [[ ! -f ./YAFFA-K/gradlew ]]; then
