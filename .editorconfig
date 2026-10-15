@@ -151,3 +151,8 @@ ij_shell_switch_cases_indented = false
 ij_shell_unix_line_feeds = true
 ij_shell_use_google_code_style = false
 ij_shell_wrap_long_lines = false
+
+# PowerShell convention: 4-space indentation.
+[{*.ps1,*.psm1,*.psd1}]
+indent_size = 4
+tab_width = 4
