@@ -1,8 +1,8 @@
 # Configure these constants in your PowerShell $PROFILE before dot-sourcing this file:
 #
-#   $env:YAFFA_USER_FOLDER = "$HOME\.yaffa"   # your user folder
+#   $env:YAFFA_USER_FOLDER = "$HOME/.yaffa-user"   # your user folder
 #   $env:YAFFA_INCL = 'git, kt, mvn, my'   # optional; omit to load all groups
-#   . "$env:YAFFA_USER_FOLDER\gen\ps1-stuff\func\incl.ps1"
+#   . "$env:YAFFA_USER_FOLDER/gen/ps1-stuff/func/incl.ps1"
 
 <#
   .SYNOPSIS
@@ -72,6 +72,32 @@ function _YaffaInvoke
 
 <#
 .SYNOPSIS
+  The arguments as a command line shows them: a space before each, single-quoted unless it's a plain word.
+.DESCRIPTION
+  Mirrors bash's _YaffaArgsText(). Usage: _YaffaArgsText $args
+.PARAMETER Arguments
+  The arguments, e.g. --check 'two words'
+#>
+function _YaffaArgsText
+{
+    param([object[]]$Arguments)
+    $text = ''
+    foreach ($argument in $Arguments)
+    {
+        if ("$argument" -cmatch '^[A-Za-z0-9_./:=@%+,-]+$')
+        {
+            $text += " $argument"
+        }
+        else
+        {
+            $text += " '" + ("$argument" -replace "'", "''") + "'"
+        }
+    }
+    return $text
+}
+
+<#
+.SYNOPSIS
   Print an optional description (yellow), followed by a "<name> => <cmd>" diagnostic (cmd in cyan), then run cmd, forwarding any extra args.
 .DESCRIPTION
   Mirrors bash's _YaffaCall() (CYAN_/RESET_/YELLOW_ there). A multi-line
@@ -100,6 +126,9 @@ function _YaffaCall
     {
         $Name = $typed
     }
+    # The arguments the command is run with are shown after it on its line,
+    # uncolored so they stand out from the alias's own coloured command.
+    $argsText = _YaffaArgsText $args
     $first = ($Cmd.Trim() -split '\s+', 2)[0]
     $alias = Get-Alias -Name $first -ErrorAction SilentlyContinue
     if ($alias -and $alias.Definition -like '_alias_func_*')
@@ -107,7 +136,7 @@ function _YaffaCall
         # The first alias of a chain is the one the user typed: show its
         # description rather than the last alias's (unless it has none).
         if (-not $global:_YaffaSteps.Count) { $global:_YaffaDesc = $Desc }
-        $global:_YaffaSteps += ,@($Name, $Cmd)
+        $global:_YaffaSteps += ,@($Name, $Cmd, $argsText)
     }
     else
     {
@@ -122,9 +151,9 @@ function _YaffaCall
             }
         }
         $showSteps = {
-            foreach ($step in @($global:_YaffaSteps) + ,@($Name, $Cmd))
+            foreach ($step in @($global:_YaffaSteps) + ,@($Name, $Cmd, $argsText))
             {
-                _YaffaWrite $global:_YaffaFormat.step @{ name = $step[0]; command = $step[1] } -Colors @{ command = 'Cyan' }
+                _YaffaWrite $global:_YaffaFormat.step @{ name = $step[0]; command = $step[1] } -Colors @{ command = 'Cyan' } -Suffixes @{ command = $step[2] }
             }
         }
         # Description and steps in the order generator.properties lists them.
@@ -266,6 +295,158 @@ function _YaffaReq
 }
 
 <#
+.SYNOPSIS
+  List defined aliases whose name/command match a pattern, optionally only the ones YAFFA generated.
+.DESCRIPTION
+  Usage: alias-match [options] ['--'] [pattern]
+
+  Each defined alias is one line, alias <name>='<command>', and those matching
+  pattern (a case-sensitive regex) are listed. A YAFFA alias shows the command
+  its _alias_func_<name> wrapper runs, any other alias its definition. The
+  pattern is whichever argument isn't an option.
+
+  Options (the same as bash's alias-match):
+    -, -inv, --invert    Only the aliases NOT matching pattern
+    -n                   Show the line numbers of the matches
+    -y, --yaffa          Only the aliases YAFFA generated; pattern is then optional
+    -g, --group <group>  Only the aliases of YAFFA group <group> (alias_<group>.yaml); implies -y; may be repeated
+    '--'                 End of options, so pattern may start with '-' (quoted: PowerShell itself takes a bare --)
+
+  alias-match -? or Get-Help alias-match shows this help, as does alias-match
+  without arguments.
+.EXAMPLE
+  alias-match git
+  The aliases matching 'git'.
+.EXAMPLE
+  alias-match - git
+  The aliases NOT matching 'git'.
+.EXAMPLE
+  alias-match -g git
+  The aliases of YAFFA group git.
+#>
+function alias-match
+{
+    $funcName = 'alias-match'
+    # Called without arguments, it shows its help, as -? does.
+    if ($args.Count -eq 0)
+    {
+        return Get-Help $funcName
+    }
+    $argv = @($args)
+
+    # This function's own file is <ps1-stuff>\func\incl.ps1, next to the alias_<group> files.
+    $ps1Stuff = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.ScriptBlock.File)
+    $groupFiles = @()
+    $pattern = ''
+    $invert = $false
+    $lineNumbers = $false
+    $yaffaOnly = $false
+
+    $i = 0
+    while ($i -lt $argv.Count)
+    {
+        $arg = [string]$argv[$i]
+        if ($arg -ceq '--')
+        {
+            # A pattern after '--' takes precedence over one seen during option parsing
+            if ($i + 1 -lt $argv.Count)
+            {
+                $pattern = [string]$argv[$i + 1]
+            }
+            break
+        }
+        switch -CaseSensitive ($arg)
+        {
+            { $_ -in '-', '--invert', '-inv' } { $invert = $true; break }
+            '-n' { $lineNumbers = $true; break }
+            { $_ -in '-y', '--yaffa' } { $yaffaOnly = $true; break }
+            { $_ -in '-g', '--group' } {
+                if ($i + 1 -ge $argv.Count)
+                {
+                    Write-Host "  [error] ${funcName}: $arg needs a group name -> exiting" -ForegroundColor Red
+                    return
+                }
+                $group = [string]$argv[$i + 1]
+                # A group is a module (alias_<group>.psm1, YAFFA-K) or a plain
+                # script (alias_<group>.ps1, YAFFA-P) — SPEC.md §3.6.
+                $groupFile = @("alias_$group.psm1", "alias_$group.ps1") |
+                        ForEach-Object { Join-Path $ps1Stuff $_ } |
+                        Where-Object { Test-Path -LiteralPath $_ -PathType Leaf } |
+                        Select-Object -First 1
+                if (-not $groupFile)
+                {
+                    Write-Host "  [error] ${funcName}: no YAFFA group '$group' (no alias_$group.psm1 or alias_$group.ps1) -> exiting" -ForegroundColor Red
+                    return
+                }
+                $groupFiles += $groupFile
+                $yaffaOnly = $true
+                $i++
+                break
+            }
+            default { $pattern = $arg }
+        }
+        $i++
+    }
+
+    if (-not $pattern -and -not $yaffaOnly)
+    {
+        Write-Host "  [error] ${funcName}: no pattern supplied -> exiting" -ForegroundColor Red
+        return
+    }
+    try
+    {
+        $regex = [regex]::new($pattern)
+    }
+    catch
+    {
+        Write-Host "  [error] ${funcName}: '$pattern' is not a valid regex -> exiting" -ForegroundColor Red
+        return
+    }
+
+    $aliases = Get-Alias | Sort-Object Name
+    if ($yaffaOnly)
+    {
+        # Every YAFFA alias calls its _alias_func_<name> wrapper (SPEC.md §3.3).
+        $aliases = $aliases | Where-Object { $_.Definition -like '_alias_func_*' }
+    }
+    if ($groupFiles)
+    {
+        # Get-Alias can't tell which file an alias came from, so take the
+        # group's alias names from its generated Set-Alias lines.
+        $inGroup = @{ }
+        foreach ($line in (Get-Content -LiteralPath $groupFiles))
+        {
+            if ($line -match "^\s*Set-Alias -Name '([^']+)'")
+            {
+                $inGroup[$Matches[1]] = $true
+            }
+        }
+        $aliases = $aliases | Where-Object { $inGroup.ContainsKey($_.Name) }
+    }
+
+    $number = 0
+    foreach ($alias in $aliases)
+    {
+        $command = $alias.Definition
+        if ($command -like '_alias_func_*')
+        {
+            # The wrapper calls _YaffaCall '<name>' '<cmd>' ...; show <cmd>.
+            $wrapper = Get-Command $command -CommandType Function -ErrorAction Ignore
+            if ($wrapper -and "$( $wrapper.ScriptBlock )" -match "_YaffaCall\s+'(?:[^']|'')*'\s+'((?:[^']|'')*)'")
+            {
+                $command = $Matches[1] -replace "''", "'"
+            }
+        }
+        $line = "alias $( $alias.Name )='" + ($command -replace "'", "''") + "'"
+        $number++
+        if ($regex.IsMatch($line) -ne $invert)
+        {
+            if ($lineNumbers) { "${number}:$line" } else { $line }
+        }
+    }
+}
+
+<#
   .SYNOPSIS
     The value of one key=value line of a generator.properties file ('#' starts a comment line; a "quoted" value is taken exactly as written between the quotes), or a default.
   .PARAMETER File
@@ -346,10 +527,12 @@ function _YaffaText
     Colors of individual placeholders' values, e.g. @{ command = 'Cyan' }.
   .PARAMETER Color
     The color of everything else (default: the console's).
+  .PARAMETER Suffixes
+    Text shown right after a placeholder's value in the color of everything else, e.g. @{ command = ' --check' }.
   #>
 function _YaffaWrite
 {
-    param([string]$Template, [hashtable]$Values, [hashtable]$Colors = @{ }, [string]$Color)
+    param([string]$Template, [hashtable]$Values, [hashtable]$Colors = @{ }, [string]$Color, [hashtable]$Suffixes = @{ })
     foreach ($part in [regex]::Split($Template, '(<[A-Za-z]+>)'))
     {
         $text = $part
@@ -361,18 +544,35 @@ function _YaffaWrite
             {
                 $partColor = $Colors[$Matches[1]]
             }
-        }
-        if ($text -eq '')
-        {
-            continue
-        }
-        if ($partColor)
-        {
-            Write-Host $text -NoNewline -ForegroundColor $partColor
+            $suffix = [string]$Suffixes[$Matches[1]]
         }
         else
         {
-            Write-Host $text -NoNewline
+            $suffix = ''
+        }
+        if ($text -ne '')
+        {
+            if ($partColor)
+            {
+                Write-Host $text -NoNewline -ForegroundColor $partColor
+            }
+            else
+            {
+                Write-Host $text -NoNewline
+            }
+        }
+        # A placeholder's suffix (e.g. a command's arguments) follows its
+        # value in the line's own color, not the placeholder's.
+        if ($suffix -ne '')
+        {
+            if ($Color)
+            {
+                Write-Host $suffix -NoNewline -ForegroundColor $Color
+            }
+            else
+            {
+                Write-Host $suffix -NoNewline
+            }
         }
     }
     Write-Host ''
@@ -393,70 +593,81 @@ function _YaffaMessage
     _YaffaWrite $global:_YaffaFormat.message @{ level = $Level; message = $Message } -Color $color
 }
 
-# Output layout (SPEC.md §4), from generator.properties: next to this file in
-# the generated func\, or in config\ when dot-sourced from config\func\ps1\
-# itself. One template per kind of line printed while an alias runs
-# (_YaffaCall, _YaffaReq); a missing key keeps the default layout.
-$_wsProps = Join-Path $PSScriptRoot 'generator.properties'
-if (-not (Test-Path -LiteralPath $_wsProps -PathType Leaf))
-{
-    $_wsProps = Join-Path (Split-Path -Parent (Split-Path -Parent $PSScriptRoot)) 'generator.properties'
-}
+# Output layout (SPEC.md §4), from generator.properties two folders up: in
+# gen\ next to the <shell>-stuff\ folders, or in config\ when dot-sourced from
+# config\func\ps1\ itself. One template per kind of line printed while an
+# alias runs (_YaffaCall, _YaffaReq); a missing key keeps the default layout.
+$_propFile = Join-Path (Split-Path -Parent (Split-Path -Parent $PSScriptRoot)) 'generator.properties'
 $global:_YaffaFormat = @{
-    description = _YaffaProperty $_wsProps 'output.description' '  <description>'
-    step = _YaffaProperty $_wsProps 'output.step' '  <name> => <command>'
-    message = _YaffaProperty $_wsProps 'output.message' '  [<level>] <message>'
+    description = _YaffaProperty $_propFile 'output.description' '  <description>'
+    step = _YaffaProperty $_propFile 'output.step' '  <name> => <command>'
+    message = _YaffaProperty $_propFile 'output.message' '  [<level>] <message>'
     # The order of output.description and output.step in the file is the order
     # they're shown (a key the file doesn't have comes last).
     stepsFirst = $false
 }
-if (Test-Path -LiteralPath $_wsProps -PathType Leaf)
+if (Test-Path -LiteralPath $_propFile -PathType Leaf)
 {
-    foreach ($_wsLine in Get-Content -LiteralPath $_wsProps)
+    foreach ($_propLine in Get-Content -LiteralPath $_propFile)
     {
-        if ($_wsLine -notmatch '=')
+        if ($_propLine -notmatch '=')
         {
             continue
         }
-        $_wsKey = ($_wsLine -split '=', 2)[0] -replace '\s', ''
-        if ($_wsKey -eq 'output.description')
+        $_propKey = ($_propLine -split '=', 2)[0] -replace '\s', ''
+        if ($_propKey -eq 'output.description')
         {
             break
         }
-        if ($_wsKey -eq 'output.step')
+        if ($_propKey -eq 'output.step')
         {
             $global:_YaffaFormat.stepsFirst = $true
             break
         }
     }
-    Remove-Variable _wsLine, _wsKey -ErrorAction Ignore
+    Remove-Variable _propLine, _propKey -ErrorAction Ignore
 }
 # The functions' messages (SPEC.md §4): every message.<key> of
 # generator.properties, read once here and returned by _YaffaText.
 $global:_YaffaMessages = @{ }
-if (Test-Path -LiteralPath $_wsProps -PathType Leaf)
+if (Test-Path -LiteralPath $_propFile -PathType Leaf)
 {
-    foreach ($_wsLine in Get-Content -LiteralPath $_wsProps -Encoding UTF8)
+    foreach ($_propLine in Get-Content -LiteralPath $_propFile -Encoding UTF8)
     {
-        if ($_wsLine -match '^\s*message\.([A-Za-z0-9_]+)\s*=(.*)$')
+        if ($_propLine -match '^\s*message\.([A-Za-z0-9_]+)\s*=(.*)$')
         {
             $global:_YaffaMessages[$Matches[1]] = _YaffaPropertyValue $Matches[2]
         }
     }
-    Remove-Variable _wsLine -ErrorAction Ignore
+    Remove-Variable _propLine -ErrorAction Ignore
 }
-Remove-Variable _wsProps
+# The user folder when YAFFA_USER_FOLDER isn't set (SPEC.md §3.1) — the
+# generators' default too; yaffa_main expands a leading '~'.
+$_propUserDefault = _YaffaProperty $_propFile 'user_folder.default' '~/.yaffa-user'
+Remove-Variable _propFile
 
 <#
   .SYNOPSIS
     Print a loading message — only in an interactive session, so a
     non-interactive one (-NonInteractive, -Command, -File, CI) gets no output
-    from dot-sourcing YAFFA. Warnings are still shown everywhere.
+    from dot-sourcing YAFFA. Warnings are still shown everywhere. -Command or
+    -File with -NoExit is interactive: it's how terminals (IDEs, VS Code)
+    start PowerShell. Only the switches up to -Command/-File count — what
+    follows is the command or the script and its arguments.
   #>
 function _YaffaInfo
 {
     param([string]$Text = '')
-    $quiet = [Environment]::GetCommandLineArgs() | Where-Object { $_ -match '^-(noni|c$|command$|f$|file$)' }
+    $nonInteractive = $false
+    $noExit = $false
+    $runsScript = $false
+    foreach ($arg in [Environment]::GetCommandLineArgs() | Select-Object -Skip 1)
+    {
+        if ($arg -match '^--?noni') { $nonInteractive = $true }
+        elseif ($arg -match '^--?noe') { $noExit = $true }
+        elseif ($arg -match '^--?(c|command|f|file|e|ec|encodedcommand)$') { $runsScript = $true; break }
+    }
+    $quiet = $nonInteractive -or ($runsScript -and -not $noExit)
     if ([Environment]::UserInteractive -and -not $quiet)
     {
         Write-Host $Text
@@ -465,29 +676,27 @@ function _YaffaInfo
 
 function yaffa_main
 {
-    _YaffaInfo "YAFFA user folder::: $( Format-HomePath $env:YAFFA_USER_FOLDER )"   # -> ~/.yaffa
+    _YaffaInfo "YAFFA user folder::: $( Format-HomePath $env:YAFFA_USER_FOLDER )"   # -> ~/.yaffa-user
 
-    $_wsFunc = $PSScriptRoot
+    $_funcDir = $PSScriptRoot
     # The generated folder (ps1-stuff\) this func\ is in
-    $_wsRoot = Split-Path -Parent $_wsFunc
-    # The user folder whose config/func/ps1/ functions are dot-sourced last (below)
-    # — the same default as the generators.
-    if (-not $env:YAFFA_USER_FOLDER)
-    {
-        Write-Warning "Did NOT find `YAFFA_USER_FOLDER` environment variable!"
-        Write-Host "  YAFFA will start with ONLY config files from YAFFA source!"
-        Write-Host "  Add environment variable `YAFFA_USER_FOLDER` to configure where to store personal stuff!"
-    }
-    $_wsUser = if ($env:YAFFA_USER_FOLDER)
+    $_stuffDir = Split-Path -Parent $_funcDir
+    # The user folder whose config/func/ps1/ functions are dot-sourced last (below):
+    # YAFFA_USER_FOLDER, else user_folder.default (read above) — the same
+    # default as the generators. A leading '~' is the home folder.
+    $_userDir = if ($env:YAFFA_USER_FOLDER)
     {
         $env:YAFFA_USER_FOLDER
     }
+    elseif ($_propUserDefault -match '^~([/\\]|$)')
+    {
+        $HOME + $_propUserDefault.Substring(1)
+    }
     else
     {
-        #TODO Join-Path $HOME '.yaffa'
-        Join-Path $HOME '/code/YAFFA'
+        $_propUserDefault
     }
-    _YaffaInfo "YAFFA _wsUser:: $_wsUser"
+    _YaffaInfo "YAFFA _userDir:: $_userDir"
 
     # "name => cmd" steps of an alias chain not printed yet (see _YaffaCall)
     $global:_YaffaSteps = @()
@@ -505,9 +714,9 @@ function yaffa_main
         _YaffaInfo "Found2 YAFFA_INCL = `"$( $env:YAFFA_INCL )`""
         _YaffaInfo "=> Content specifies which functions and aliases to load!"
     }
-    _YaffaInfo "   _wsRoot = `"$_wsRoot`""
-    _YaffaInfo "   _wsFunc = `"$_wsFunc`""
-    _YaffaInfo "   _wsUser = `"$_wsUser`""
+    _YaffaInfo "   _stuffDir = `"$_stuffDir`""
+    _YaffaInfo "   _funcDir = `"$_funcDir`""
+    _YaffaInfo "   _userDir = `"$_userDir`""
     _YaffaInfo "   `$PROFILE = `"$PROFILE`""
     _YaffaInfo "   `$YAFFA_INCL = `"$YAFFA_INCL`""
     _YaffaInfo ""
@@ -515,74 +724,76 @@ function yaffa_main
     if ($env:YAFFA_INCL)
     {
         _YaffaInfo "YAFFA in 'incl.ps1'!XXXX YAFFA_INCL => $( $env:YAFFA_INCL ) (Loading wanted aliases!)"
-        foreach ($_wsG in ($env:YAFFA_INCL -split ','))
+        foreach ($_group in ($env:YAFFA_INCL -split ','))
         {
-            $_wsG = $_wsG.Trim()
-            if (-not $_wsG)
+            $_group = $_group.Trim()
+            if (-not $_group)
             {
                 continue
             }
             # A group is a module (alias_<group>.psd1, YAFFA-K) or a plain script
-            # (alias_<group>.ps1, YAFFA-P) — SPEC.md §3.6.
-            $_wsM = Join-Path $_wsRoot "alias_$_wsG.psd1"
-            $_wsF = Join-Path $_wsRoot "alias_$_wsG.ps1"
-            _YaffaInfo "YAFFA in 'incl.ps1'!XXXX 0=> $_wsM / $_wsF"
-            if (Test-Path -LiteralPath $_wsM)
+            # (alias_<group>.ps1, YAFFA-P) — SPEC.md §3.6. -DisableNameChecking:
+            # wrapper names like _alias_func_yaffa-k aren't Verb-Noun, so
+            # Import-Module would warn about each module on every shell start.
+            $_module = Join-Path $_stuffDir "alias_$_group.psd1"
+            $_script = Join-Path $_stuffDir "alias_$_group.ps1"
+            _YaffaInfo "YAFFA in 'incl.ps1'!XXXX 0=> $_module / $_script"
+            if (Test-Path -LiteralPath $_module)
             {
-                Import-Module $_wsM -Global -Force
+                Import-Module $_module -Global -Force -DisableNameChecking
             }
-            elseif (Test-Path -LiteralPath $_wsF)
+            elseif (Test-Path -LiteralPath $_script)
             {
-                . $_wsF
+                . $_script
             }
             else
             {
-                _YaffaMessage warn (_YaffaText no_alias_group @{ group = $_wsG })
+                _YaffaMessage warn (_YaffaText no_alias_group @{ group = $_group })
             }
         }
     }
     else
     {
         _YaffaInfo "YAFFA in 'incl.ps1'!XXXX YAFFA_INCL NOT FOUND! Loading all available aliases!"
-        foreach ($_wsM in (Get-ChildItem -Path $_wsRoot -Filter 'alias_*.psd1' -File -ErrorAction SilentlyContinue))
+        foreach ($_module in (Get-ChildItem -Path $_stuffDir -Filter 'alias_*.psd1' -File -ErrorAction SilentlyContinue))
         {
-            _YaffaInfo "YAFFA in 'incl.ps1'!XXXX 1=> $( $_wsM.FullName )"
-            Import-Module $_wsM.FullName -Global -Force
+            _YaffaInfo "YAFFA in 'incl.ps1'!XXXX 1=> $( $_module.FullName )"
+            Import-Module $_module.FullName -Global -Force -DisableNameChecking
         }
-        foreach ($_wsF in (Get-ChildItem -Path $_wsRoot -Filter 'alias_*.ps1' -File -ErrorAction SilentlyContinue))
+        foreach ($_script in (Get-ChildItem -Path $_stuffDir -Filter 'alias_*.ps1' -File -ErrorAction SilentlyContinue))
         {
-            _YaffaInfo "YAFFA in 'incl.ps1'!XXXX 1=> $( $_wsF.FullName )"
-            . $_wsF.FullName
+            _YaffaInfo "YAFFA in 'incl.ps1'!XXXX 1=> $( $_script.FullName )"
+            . $_script.FullName
         }
     }
 
-    foreach ($_wsF in (Get-ChildItem -Path $_wsFunc -Filter '*.ps1' -File -ErrorAction SilentlyContinue))
+    foreach ($_script in (Get-ChildItem -Path $_funcDir -Filter '*.ps1' -File -ErrorAction SilentlyContinue))
     {
-        if ($_wsF.FullName -ne $PSCommandPath)
+        if ($_script.FullName -ne $PSCommandPath)
         {
-            _YaffaInfo "YAFFA in 'incl.ps1'!XXXX 2=> . $( $_wsF.FullName )"
-            _YaffaInfo "YAFFA in 'incl.ps1'!XXXX 2=> . $( Format-HomePath $_wsF.FullName )"
+            _YaffaInfo "YAFFA in 'incl.ps1'!XXXX 2=> . $( $_script.FullName )"
+            _YaffaInfo "YAFFA in 'incl.ps1'!XXXX 2=> . $( Format-HomePath $_script.FullName )"
 
-            . $_wsF.FullName
+            . $_script.FullName
         }
     }
     # The user's own functions, straight from their user folder's config/func/ps1/
     # (not generated), are dot-sourced last, so a function they redefine wins over
     # the project's. No such folder loads nothing.
     # (Ignore, unlike SilentlyContinue, also keeps the expected misses out of $Error.)
-    foreach ($_wsF in (Get-ChildItem -Path (Join-Path $_wsUser 'config/func/ps1') -Filter '*.ps1' -File -ErrorAction Ignore | Sort-Object Name))
+    foreach ($_script in (Get-ChildItem -Path (Join-Path $_userDir 'config/func/ps1') -Filter '*.ps1' -File -ErrorAction Ignore | Sort-Object Name))
     {
         # Never this file itself: with the YAFFA repo as user folder, its
         # config/func/ps1/ holds incl.ps1, and dot-sourcing it would recurse forever.
-        if ($_wsF.FullName -eq $PSCommandPath)
+        if ($_script.FullName -eq $PSCommandPath)
         {
             continue
         }
-        _YaffaInfo "YAFFA in 'incl.ps1'!XXXX 3=> . $( $_wsF.FullName )"
-        . $_wsF.FullName
+        _YaffaInfo "YAFFA in 'incl.ps1'!XXXX 3=> . $( $_script.FullName )"
+        . $_script.FullName
     }
 
-    Remove-Variable _wsFunc, _wsRoot, _wsUser, _wsG, _wsF, _wsM -ErrorAction Ignore
+    Remove-Variable _funcDir, _stuffDir, _userDir, _propUserDefault, _group, _script, _module -ErrorAction Ignore
 }
 
 . yaffa_main

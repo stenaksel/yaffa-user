@@ -14,11 +14,54 @@ function mkcd($dir)
 
 <#
 .SYNOPSIS
+  Print the OS user's full name (e.g. "Sten Aksel Heien"), or the login name when none is set.
+#>
+function _user_full_name
+{
+    $login = [Environment]::UserName
+    $name = if ($IsMacOS)
+    {
+        id -F 2> $null
+    }
+    elseif ($IsLinux)
+    {
+        (((getent passwd $login 2> $null) -split ':')[4] -split ',')[0]
+    }
+    else
+    {
+        # Windows: a local account's full name, else the display name of
+        # whoever signed in last — used only if that's this user.
+        $fullName = if (Get-Command Get-LocalUser -ErrorAction SilentlyContinue)
+        {
+            (Get-LocalUser -Name $login -ErrorAction SilentlyContinue).FullName
+        }
+        if (-not $fullName)
+        {
+            $logon = Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Authentication\LogonUI' -ErrorAction SilentlyContinue
+            if ($logon -and $logon.LastLoggedOnSAMUser -like "*\$login")
+            {
+                $fullName = $logon.LastLoggedOnDisplayName
+            }
+        }
+        $fullName
+    }
+    if ($name)
+    {
+        $name
+    }
+    else
+    {
+        $login
+    }
+}
+
+<#
+.SYNOPSIS
   Print a greeting message.
 .PARAMETER name
-  Name to greet.
+  Name to greet (defaults to the OS user's full name).
 #>
-function greet_person([string]$name)    # example function for alias "greet"
+function greet_person([string]$name = (_user_full_name))    # example function for alias "greet"
 {
     Write-Output "Hello$( if ($name)
     {
@@ -169,39 +212,126 @@ function histfind
 
 <#
 .SYNOPSIS
-  Regenerate gen/bash-stuff/ and gen/ps1-stuff/ with YAFFA-K (the Kotlin generator); run from the YAFFA root.
-.DESCRIPTION
-  Gradle only hands the app what's inside --args="...", so extra options
-  must go in there — appended after the command they'd reach Gradle itself.
+  Regenerate gen/bash-stuff/ and gen/ps1-stuff/ with YAFFA-P (the Python generator); from any folder.
+.PARAMETER variable
+  The name of the environment variable holding the YAFFA source folder (e.g. YAFFA_HOME_FOLDER).
 .PARAMETER options
-  Extra YAFFA-K options, passed on inside Gradle's --args (e.g. --help)
+  generate's options (e.g. bash, --help).
 #>
-function yaffa_k
+function yaffa_p
 {
-    if (-not (Test-Path -LiteralPath .\YAFFA-K\gradlew.bat -PathType Leaf))
+    $variable = "$($args[0])"
+    $options = @($args | Select-Object -Skip 1)
+    $folder = "$([Environment]::GetEnvironmentVariable($variable))"
+    $generator = if ($folder) { Join-Path $folder 'YAFFA-P\src\generator.py' } else { '' }
+    if (-not $generator -or -not (Test-Path -LiteralPath $generator -PathType Leaf))
     {
-        Write-Warning (_YaffaText no_gradle_wrapper @{ wrapper = 'YAFFA-K\gradlew.bat' })
+        Write-Warning (_YaffaText no_yaffa_folder @{ dir = $folder; file = 'YAFFA-P/src/generator.py'; variable = $variable })
         return
     }
-    & .\YAFFA-K\gradlew.bat -p YAFFA-K -q run "--args=generate $args"
+    python $generator generate @options
 }
 
 <#
 .SYNOPSIS
-  Draft Oh My Zsh alias files with YAFFA-K's importer into <user folder>/temp/import/omz/; run from the YAFFA root.
+  Regenerate gen/bash-stuff/ and gen/ps1-stuff/ with YAFFA-K (the Kotlin generator), or run its include-docs or import-omz command; from any folder.
+.DESCRIPTION
+  Gradle only hands the app what's inside --args="...", so extra options
+  must go in there — appended after the command they'd reach Gradle itself.
+.PARAMETER variable
+  The name of the environment variable holding the YAFFA source folder (e.g. YAFFA_HOME_FOLDER).
+.PARAMETER options
+  Extra YAFFA-K options, passed on inside Gradle's --args (e.g. --help); a first include-docs or import-omz runs that command instead of generate.
+#>
+function yaffa_k
+{
+    $variable = "$($args[0])"
+    $options = @($args | Select-Object -Skip 1)
+    $folder = "$([Environment]::GetEnvironmentVariable($variable))"
+    $wrapper = if ($folder) { Join-Path $folder 'YAFFA-K\gradlew.bat' } else { '' }
+    if (-not $wrapper -or -not (Test-Path -LiteralPath $wrapper -PathType Leaf))
+    {
+        Write-Warning (_YaffaText no_yaffa_folder @{ dir = $folder; file = 'YAFFA-K/gradlew.bat'; variable = $variable })
+        return
+    }
+    # YAFFA-K's own commands go through as they are; anything else is generate's.
+    $command = if ($options.Count -and $options[0] -in 'include-docs', 'import-omz') { '' } else { 'generate ' }
+    # When YAFFA-K itself fails (e.g. include-docs --check), it has said why:
+    # Gradle's "FAILURE: Build failed" block after that is left out of stderr.
+    # Any other Gradle failure (e.g. a compile error) is shown. $LASTEXITCODE
+    # is YAFFA-K's/Gradle's either way.
+    $blanks = @()
+    $block = $null
+    & $wrapper -p (Join-Path $folder 'YAFFA-K') -q run "--args=$command$options" 2>&1 | ForEach-Object {
+        if ($_ -isnot [System.Management.Automation.ErrorRecord])
+        {
+            return $_
+        }
+        $line = "$_"
+        if ($null -eq $block -and $line -eq 'FAILURE: Build failed with an exception.')
+        {
+            $block = @()
+        }
+        if ($null -ne $block)
+        {
+            $block += $line
+        }
+        elseif ($line -eq '')
+        {
+            $blanks += $line
+        }
+        else
+        {
+            $blanks + $line | ForEach-Object { [Console]::Error.WriteLine($_) }
+            $blanks = @()
+        }
+    }
+    if ($null -ne $block -and -not ($block -match 'finished with non-zero exit value'))
+    {
+        $blanks + $block | ForEach-Object { [Console]::Error.WriteLine($_) }
+    }
+}
+
+<#
+.SYNOPSIS
+  Draft Oh My Zsh alias files with YAFFA-K's importer into <user folder>/temp/import/omz/; from any folder.
 .DESCRIPTION
   Like yaffa_k: the importer's arguments must go inside Gradle's --args.
+.PARAMETER variable
+  The name of the environment variable holding the YAFFA source folder (e.g. YAFFA_HOME_FOLDER).
 .PARAMETER plugins
   Oh My Zsh plugins to import (default: every plugin with a config/alias_<plugin>_omz.yaml), and importer options such as --skip-review.
 #>
 function import_omz
 {
+    $variable = "$($args[0])"
+    $plugins = @($args | Select-Object -Skip 1)
+    $folder = "$([Environment]::GetEnvironmentVariable($variable))"
+    $wrapper = if ($folder) { Join-Path $folder 'YAFFA-K\gradlew.bat' } else { '' }
+    if (-not $wrapper -or -not (Test-Path -LiteralPath $wrapper -PathType Leaf))
+    {
+        Write-Warning (_YaffaText no_yaffa_folder @{ dir = $folder; file = 'YAFFA-K/gradlew.bat'; variable = $variable })
+        return
+    }
+    & $wrapper -p (Join-Path $folder 'YAFFA-K') -q run "--args=import-omz $plugins"
+}
+
+<#
+.SYNOPSIS
+  Write each docs/ template's output with files included, with YAFFA-K's include-docs (e.g. README.md from docs/README.md); run from the YAFFA root.
+.DESCRIPTION
+  Like yaffa_k: the arguments must go inside Gradle's --args.
+.PARAMETER options
+  Templates to write, by name in docs/ (e.g. README) or path (default: every docs/*.md with an output line), and include-docs options such as --check.
+#>
+function include_docs
+{
     if (-not (Test-Path -LiteralPath .\YAFFA-K\gradlew.bat -PathType Leaf))
     {
         Write-Warning (_YaffaText no_gradle_wrapper @{ wrapper = 'YAFFA-K\gradlew.bat' })
         return
     }
-    & .\YAFFA-K\gradlew.bat -p YAFFA-K -q run "--args=import-omz $args"
+    & .\YAFFA-K\gradlew.bat -p YAFFA-K -q run "--args=include-docs $args"
 }
 
 <#

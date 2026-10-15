@@ -2,7 +2,7 @@
 # YAFFA/config/bash/incl.sh — a library to source, not a script to run.
 # Configure in ~/.bashrc before sourcing this file:
 #
-#   export YAFFA_USER_FOLDER="$HOME/.yaffa"   # your user folder
+#   export YAFFA_USER_FOLDER="$HOME/.yaffa-user"   # your user folder
 #   readonly YAFFA_INCL='git, kt, mvn, my'   # optional; omit to load all groups
 #   source "$YAFFA_USER_FOLDER/gen/bash-stuff/func/incl.sh"
 
@@ -10,8 +10,9 @@
 #
 # Everything here runs inside the caller's shell, so this file never uses
 # 'exit', 'set -e'/'set -u', a top-level 'cd' or changes IFS, and unsets its
-# own _bs_* temporaries at the end. It is safe to source again (e.g. after
-# editing config) and prints nothing in a non-interactive shell.
+# own top-level temporaries at the end (yaffa_main's are local). It is safe to
+# source again (e.g. after editing config) and prints nothing in a
+# non-interactive shell.
 
 # Bash 4.2+ only ([[ -v ]], local -A): stop here in zsh, sh (bash in POSIX
 # mode rejects names like alias-match) or an older bash (e.g.
@@ -36,20 +37,6 @@ function _YaffaInfo() {
   # shellcheck disable=SC2059 # the format is the caller's
   printf "$@"
 }
-
-_bs_func="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-_bs_root="${_bs_func%/*}" # the generated folder (bash-stuff/) this func/ is in
-# The user folder whose config/func/bash/ functions are sourced last (below) —
-# the same default as the generators. A leading '~' is expanded here, since a
-# quoted YAFFA_USER_FOLDER='~/...' in ~/.bashrc isn't tilde-expanded by bash.
-_bs_user="${YAFFA_USER_FOLDER:-$HOME/.yaffa}"
-_bs_user="${_bs_user/#\~/$HOME}"
-
-# Abbreviate $HOME as '~'. The tilde must be escaped: an unescaped one is
-# tilde-expanded back into $HOME before the substitution, so nothing changes.
-_YaffaInfo 'YAFFA included and initialized by "%s":\n' "${BASH_SOURCE[0]/#"$HOME"/\~}"
-_YaffaInfo '\n  YAFFA_INCL = "%s"\n  YAFFA_USER_FOLDER = "%s"\n\t _bs_root = "%s"\n\n' \
-  "$YAFFA_INCL" "${_bs_user/#"$HOME"/\~}" "${_bs_root/#"$HOME"/\~}"
 
 # Guarded: incl.sh can be re-sourced within the same shell process (e.g. bats
 # runs every @test in one file's process sequentially), and a plain 'readonly'
@@ -111,38 +98,41 @@ function _YaffaFormat() {
   printf -v "$_yf_var" '%s' "$_yf_done$_yf_rest"
 }
 
-# Output layout (SPEC.md §4), from generator.properties: next to this file in
-# the generated func/, or in config/ when sourced from config/func/bash/ itself.
-# One template per kind of line printed while an alias runs (_YaffaCall,
-# _YaffaReq); a missing key keeps the default layout.
-_bs_props="${_bs_func}/generator.properties"
-[[ -f "$_bs_props" ]] || _bs_props="${_bs_func%/*/*}/generator.properties"
-_YAFFA_FMT_DESCRIPTION="$(_YaffaProperty "$_bs_props" output.description '  <description>')"
-_YAFFA_FMT_STEP="$(_YaffaProperty "$_bs_props" output.step '  <name> => <command>')"
-_YAFFA_FMT_MESSAGE="$(_YaffaProperty "$_bs_props" output.message '  [<level>] <message>')"
+# Output layout (SPEC.md §4), from generator.properties two folders up: in
+# gen/ next to the <shell>-stuff/ folders, or in config/ when sourced from
+# config/func/bash/ itself. One template per kind of line printed while an
+# alias runs (_YaffaCall, _YaffaReq); a missing key keeps the default layout.
+_prop_file="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)/generator.properties"
+
+_YAFFA_FMT_DESCRIPTION="$(_YaffaProperty "$_prop_file" output.description '  <description>')"
+_YAFFA_FMT_STEP="$(_YaffaProperty "$_prop_file" output.step '  <name> => <command>')"
+_YAFFA_FMT_MESSAGE="$(_YaffaProperty "$_prop_file" output.message '  [<level>] <message>')"
 # The order of output.description and output.step in the file is the order
 # they're shown (a key the file doesn't have comes last): 1 shows the steps first.
 _YAFFA_STEPS_FIRST=0
-if [[ -f "$_bs_props" ]]; then
-  while IFS= read -r _bs_line || [[ -n "$_bs_line" ]]; do
-    [[ "$_bs_line" == *=* ]] || continue
-    _bs_line="${_bs_line%%=*}"
-    _bs_line="${_bs_line//[[:space:]]/}"
-    [[ "$_bs_line" == output.description ]] && break
-    [[ "$_bs_line" == output.step ]] && _YAFFA_STEPS_FIRST=1 && break
-  done <"$_bs_props"
+if [[ -f "$_prop_file" ]]; then
+  while IFS= read -r _prop_line || [[ -n "$_prop_line" ]]; do
+    [[ "$_prop_line" == *=* ]] || continue
+    _prop_key="${_prop_line%%=*}"
+    _prop_key="${_prop_key//[[:space:]]/}"
+    [[ "$_prop_key" == output.description ]] && break
+    [[ "$_prop_key" == output.step ]] && _YAFFA_STEPS_FIRST=1 && break
+  done <"$_prop_file"
 fi
 
 # The functions' messages (SPEC.md §4): every message.<key> of
 # generator.properties, read once here and printed with _YaffaText.
 declare -gA _YAFFA_MESSAGES=()
-if [[ -f "$_bs_props" ]]; then
-  while IFS= read -r _bs_line || [[ -n "$_bs_line" ]]; do
-    _bs_line="${_bs_line%$'\r'}"
-    [[ "$_bs_line" =~ ^[[:space:]]*message\.([A-Za-z0-9_]+)[[:space:]]*=(.*)$ ]] || continue
+if [[ -f "$_prop_file" ]]; then
+  while IFS= read -r _prop_line || [[ -n "$_prop_line" ]]; do
+    _prop_line="${_prop_line%$'\r'}"
+    [[ "$_prop_line" =~ ^[[:space:]]*message\.([A-Za-z0-9_]+)[[:space:]]*=(.*)$ ]] || continue
     _YaffaPropertyValue "_YAFFA_MESSAGES[${BASH_REMATCH[1]}]" "${BASH_REMATCH[2]}"
-  done <"$_bs_props"
+  done <"$_prop_file"
 fi
+# The user folder when YAFFA_USER_FOLDER isn't set (SPEC.md §3.1) — the
+# generators' default too; yaffa_main expands a leading '~'.
+_prop_user_default="$(_YaffaProperty "$_prop_file" user_folder.default '~/.yaffa-user')"
 
 # Usage: _YaffaText [-v var] <key> [name value...]
 # @description Print one of the functions' messages (message.<key> in generator.properties) with its <placeholders> filled in, or set var to it; a key the file doesn't have gives message.<key>
@@ -178,6 +168,22 @@ function _YaffaMessage() {
   printf '%s\n' "$_line" >&2
 }
 
+# @description Set a variable to the arguments as a command line shows them: a space before each, single-quoted unless it's a plain word
+# @param var string The variable to set
+# @param args string The arguments, e.g. --check 'two words'
+function _YaffaArgsText() {
+  local _yat_var="$1" _yat_arg _yat_text=""
+  shift
+  for _yat_arg in "$@"; do
+    if [[ "$_yat_arg" =~ ^[A-Za-z0-9_./:=@%+,-]+$ ]]; then
+      _yat_text+=" $_yat_arg"
+    else
+      _yat_text+=" '${_yat_arg//"'"/"'\''"}'"
+    fi
+  done
+  printf -v "$_yat_var" '%s' "$_yat_text"
+}
+
 # @description Print an optional description (yellow), followed by a "<name> => <cmd>" diagnostic (cmd in cyan) to stderr, then eval cmd, forwarding any extra args
 # @param name string Alias name, shown in the diagnostic line
 # @param cmd string Shell command to eval
@@ -188,6 +194,10 @@ function _YaffaCall() {
   # fewer than 3 positionals 'shift 3' shifts nothing and name/cmd would leak
   # into the argument list forwarded below.
   (($# >= 3)) && shift 3 || shift "$#"
+  # The arguments the command is run with are shown after it on its line,
+  # uncolored so they stand out from the alias's own command.
+  local _args_text
+  _YaffaArgsText _args_text "$@"
   # When cmd starts with another YAFFA alias (e.g. meps => mep), this call is
   # one step of a chain: remember its "name => cmd" line and let the last
   # alias of the chain print every step line, one per line — instead of each
@@ -200,7 +210,7 @@ function _YaffaCall() {
   if [[ "$_definition" == *"='_alias_func_"* || "$_definition" == *"='_YaffaCall "* ]]; then
     ((${#_YAFFA_STEPS[@]})) || _YAFFA_DESC="$desc"
     local _step
-    _YaffaFormat _step "$_YAFFA_FMT_STEP" name "$name" command "$CYAN_$cmd$RESET_"
+    _YaffaFormat _step "$_YAFFA_FMT_STEP" name "$name" command "$CYAN_$cmd$RESET_$_args_text"
     _YAFFA_STEPS+=("$_step")
   else
     ((${#_YAFFA_STEPS[@]})) && [[ -n "$_YAFFA_DESC" ]] && desc="$_YAFFA_DESC"
@@ -216,7 +226,7 @@ function _YaffaCall() {
     fi
     _YAFFA_STEPS=() _YAFFA_DESC=""
     local _step
-    _YaffaFormat _step "$_YAFFA_FMT_STEP" name "$name" command "$CYAN_$cmd$RESET_"
+    _YaffaFormat _step "$_YAFFA_FMT_STEP" name "$name" command "$CYAN_$cmd$RESET_$_args_text"
     _steps+=("$_step")
     # Description and steps in the order generator.properties lists them.
     if ((_YAFFA_STEPS_FIRST)); then
@@ -319,19 +329,25 @@ function _YaffaReq() {
   return 1
 }
 
-# @description List defined aliases whose name/target match a pattern (via `alias | grep`), optionally only the ones YAFFA generated
+# @description Set the caller's `command` variable to its second argument: the command of a _YaffaCall line (see alias-match)
+# @param name string The alias name (ignored)
+# @param command string The command
+function _YaffaCommandArg() {
+  command="$2"
+}
+
+# @description List defined aliases whose name/command match a pattern (each one line, alias <name>='<command>', via grep), optionally only the ones YAFFA generated
 # @param pattern string Pattern to grep for; whichever argument isn't a recognized option; optional with -y or -g
 # @param -             Invert the match (exclude aliases matching pattern); also: --invert, -inv
 # @param -n            Include line numbers in the output
 # @param -y            Only the aliases YAFFA generated (calling _alias_func_<name> or _YaffaCall); also: --yaffa
 # @param -g string Only the aliases of this YAFFA group, i.e. from alias_<group>.yaml (implies -y); may be repeated; also: --group
 # @param --            End of options, so a pattern starting with '-' can still be passed
+# @param --help        Show how to use alias-match and its options (also shown without arguments); also: -?
 function alias-match() {
   local func_name="${FUNCNAME[0]}"
-  if (($# == 0)); then
-    printf '  [error] %s: needs at least a pattern to match -> exiting\n' "$func_name" >&2
-    return 1
-  fi
+  # Called without arguments, it shows how to use it.
+  (($# == 0)) && set -- --help
 
   # This function's own file is <bash-stuff>/func/incl.sh, next to the alias_<group>.sh files.
   local bash_stuff="${BASH_SOURCE[0]%/*}/.."
@@ -343,6 +359,25 @@ function alias-match() {
     - | --invert | -inv) grep_opts+=(--invert-match) ;;
     -n) grep_opts+=(--line-number) ;;
     -y | --yaffa) yaffa_only=1 ;;
+    --help | '-?')
+      printf '%s\n' \
+        "Usage: $func_name [options] [--] [pattern]" \
+        "List the defined aliases whose line, alias <name>='<command>', matches pattern (grep)." \
+        "" \
+        "Options:" \
+        "  -?, --help           Show this help" \
+        "  -, -inv, --invert    Only the aliases NOT matching pattern" \
+        "  -n                   Show the line numbers of the matches" \
+        "  -y, --yaffa          Only the aliases YAFFA generated; pattern is then optional" \
+        "  -g, --group <group>  Only the aliases of YAFFA group <group> (alias_<group>.yaml); implies -y; may be repeated" \
+        "  --                   End of options, so pattern may start with '-'" \
+        "" \
+        "Examples:" \
+        "  $func_name git        The aliases matching 'git'" \
+        "  $func_name - git      The aliases NOT matching 'git'" \
+        "  $func_name -g git     The aliases of YAFFA group git"
+      return 0
+      ;;
     -g | --group)
       if (($# < 2)); then
         printf '  [error] %s: %s needs a group name -> exiting\n' "$func_name" "$1" >&2
@@ -396,46 +431,123 @@ function alias-match() {
     listing="${in_listing%$'\n'}"
   fi
 
+  # A YAFFA alias is listed with the command it runs, alias <name>='<command>',
+  # so a pattern can match that command — as in PowerShell. bash itself lists
+  # an alias with requirements by its wrapper (_alias_func_<name> <name>), and
+  # a simple one by its whole _YaffaCall line.
+  local shown="" value command name line func
+  # A wrapper's (first) _YaffaCall line names the command. All wrappers are
+  # read from one declare -f: a subshell per alias is slow (seconds for a few
+  # hundred aliases in Git Bash on Windows). It's read from a variable, not a
+  # pipe, which read would take a byte at a time.
+  local -A call_of=()
+  local -a wrappers=()
+  while IFS= read -r line; do
+    name="${line#alias }"
+    name="${name%%=*}"
+    value="${BASH_ALIASES[$name]:-}"
+    [[ "$value" == _alias_func_* ]] && wrappers+=("${value%% *}")
+  done <<<"$listing"
+  if ((${#wrappers[@]} > 0)); then
+    local definitions
+    definitions="$(declare -f "${wrappers[@]}")"
+    func=""
+    while IFS= read -r line; do
+      if [[ "$line" == _alias_func_*" ()"* ]]; then
+        func="${line%% *}"
+      elif [[ -n "$func" && -z "${call_of[$func]+set}" && "$line" =~ ^[[:space:]]*_YaffaCall[[:space:]] ]]; then
+        call_of["$func"]="$line"
+      fi
+    done <<<"$definitions"
+  fi
+  # One shell word: quoted parts ('...', "...", \x) and plain characters.
+  local word="((\"[^\"]*\"|'[^']*'|\\\\.|[^[:space:]\"'\\\\])+)"
+  while IFS= read -r line; do
+    name="${line#alias }"
+    name="${name%%=*}"
+    value="${BASH_ALIASES[$name]:-}"
+    command=""
+    if [[ "$value" == _alias_func_* ]]; then
+      value="${call_of[${value%% *}]:-}"
+    fi
+    # Its arguments are <name> <command> [<description>], quoted as generated.
+    # Only the first two words are evaluated: a multi-line description (in a
+    # wrapper) continues past this line, so its quote isn't closed here.
+    if [[ "$value" =~ ^[[:space:]]*_YaffaCall[[:space:]]+$word[[:space:]]+$word ]]; then
+      eval "_YaffaCommandArg ${BASH_REMATCH[1]} ${BASH_REMATCH[3]}"
+    fi
+    if [[ -n "$command" ]]; then
+      line="alias $name='${command//"'"/"'\''"}'"
+    fi
+    shown+="${line}"$'\n'
+  done <<<"$listing"
+  listing="${shown%$'\n'}"
+
   # An empty pattern (allowed with -y/-g) matches every line.
   grep "${grep_opts[@]}" -- "$pattern" <<<"$listing"
 }
 
+# @description Load YAFFA into this shell: the alias groups YAFFA_INCL names (every group when it's unset), the project's functions, then the user's own
+function yaffa_main() {
+  # The files sourced below run inside this function: the functions and aliases
+  # they define are global anyway, and these locals are gone when it returns.
+  local _func_dir _stuff_dir _self _user_dir _groups _group _script _text
+  _func_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+  # The generated folder (bash-stuff/) this func/ is in
+  _stuff_dir="${_func_dir%/*}"
+  _self="${_func_dir}/${BASH_SOURCE[0]##*/}"
+  # The user folder whose config/func/bash/ functions are sourced last (below):
+  # YAFFA_USER_FOLDER, else user_folder.default (read above) — the same default
+  # as the generators. A leading '~' is expanded here, since a quoted
+  # YAFFA_USER_FOLDER='~/...' in ~/.bashrc isn't tilde-expanded by bash.
+  _user_dir="${YAFFA_USER_FOLDER:-$_prop_user_default}"
+  _user_dir="${_user_dir/#\~/$HOME}"
 
-if [[ -n "${YAFFA_INCL:-}" ]]; then
-  _YaffaInfo '(YAFFA in "incl.sh"!) YAFFA_INCL => %s (Loading wanted aliases!)\n' "$YAFFA_INCL"
-  IFS=',' read -ra _bs_groups <<<"$YAFFA_INCL"
-  for _bs_g in "${_bs_groups[@]}"; do
-    _bs_g="${_bs_g// /}"
-    [[ -z "$_bs_g" ]] && continue
-    _bs_f="${_bs_root}/alias_${_bs_g}.sh"
-    _YaffaInfo '(YAFFA in "incl.sh"!) => %s\n' "${_bs_f/#"$HOME"/\~}"
-    if [[ -f "$_bs_f" ]]; then
-      source "$_bs_f"
-    else
-      _YaffaText -v _bs_text no_alias_group group "$_bs_g"
-      _YaffaMessage warn "$_bs_text"
-    fi
+  # Abbreviate $HOME as '~'. The tilde must be escaped: an unescaped one is
+  # tilde-expanded back into $HOME before the substitution, so nothing changes.
+  _YaffaInfo 'YAFFA included and initialized by "%s":\n' "${BASH_SOURCE[0]/#"$HOME"/\~}"
+  _YaffaInfo '\n  YAFFA_INCL = "%s"\n  YAFFA_USER_FOLDER = "%s"\n\t _stuff_dir = "%s"\n\n' \
+    "$YAFFA_INCL" "${_user_dir/#"$HOME"/\~}" "${_stuff_dir/#"$HOME"/\~}"
+
+  if [[ -n "${YAFFA_INCL:-}" ]]; then
+    _YaffaInfo '(YAFFA in "incl.sh"!) YAFFA_INCL => %s (Loading wanted aliases!)\n' "$YAFFA_INCL"
+    IFS=',' read -ra _groups <<<"$YAFFA_INCL"
+    for _group in "${_groups[@]}"; do
+      _group="${_group// /}"
+      [[ -z "$_group" ]] && continue
+      _script="${_stuff_dir}/alias_${_group}.sh"
+      _YaffaInfo '(YAFFA in "incl.sh"!) => %s\n' "${_script/#"$HOME"/\~}"
+      if [[ -f "$_script" ]]; then
+        source "$_script"
+      else
+        _YaffaText -v _text no_alias_group group "$_group"
+        _YaffaMessage warn "$_text"
+      fi
+    done
+  else
+    _YaffaInfo '\nFound no YAFFA_INCL variable! Will load all available aliases! (YAFFA info from "incl.sh"!)\n'
+    for _script in "${_stuff_dir}"/alias_*.sh; do
+      _YaffaInfo ' => %s\n' "${_script/#"$HOME"/\~}"
+      if [[ -f "$_script" ]]; then
+        source "$_script"
+      else
+        printf '  [warn] no such alias file: %s\n' "$_script" >&2
+      fi
+    done
+  fi
+
+  for _script in "${_func_dir}"/*.sh; do
+    [[ "$_script" == "$_self" || ! -f "$_script" ]] || source "$_script"
   done
-else
-  _YaffaInfo '\nFound no YAFFA_INCL variable! Will load all available aliases! (YAFFA info from "incl.sh"!)\n'
-  for _bs_f in "${_bs_root}"/alias_*.sh; do
-    _YaffaInfo ' => %s\n' "${_bs_f/#"$HOME"/\~}"
-    if [[ -f "$_bs_f" ]]; then
-      source "$_bs_f"
-    else
-      printf '  [warn] no such alias file: %s\n' "$_bs_f" >&2
-    fi
+  # The user's own functions, straight from their user folder's config/func/bash/
+  # (not generated), are sourced last, so a function they redefine wins over the
+  # project's. No such folder loads nothing.
+  for _script in "${_user_dir}/config/func/bash"/*.sh; do
+    # Never this file itself: with the YAFFA repo as user folder, its
+    # config/func/bash/ holds incl.sh, and sourcing it would recurse forever.
+    [[ "$_script" == "$_self" || ! -f "$_script" ]] || source "$_script"
   done
-fi
+}
 
-for _bs_f in "${_bs_func}"/*.sh; do
-  [[ "$_bs_f" != "${BASH_SOURCE[0]}" ]] && [[ -f "$_bs_f" ]] && source "$_bs_f"
-done
-# The user's own functions, straight from their user folder's config/func/bash/
-# (not generated), are sourced last, so a function they redefine wins over the
-# project's. No such folder loads nothing.
-for _bs_f in "${_bs_user}/config/func/bash"/*.sh; do
-  [[ -f "$_bs_f" ]] && source "$_bs_f"
-done
-
-unset _bs_func _bs_root _bs_user _bs_groups _bs_g _bs_f _bs_props _bs_line _bs_text
+yaffa_main
+unset _prop_file _prop_line _prop_key _prop_user_default
