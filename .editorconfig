@@ -22,6 +22,10 @@ ij_smart_tabs = false
 ij_visual_guides = 120, 140
 ij_wrap_on_typing = false
 
+# Windows batch files need CRLF (see .gitattributes).
+[{*.bat,*.cmd}]
+end_of_line = crlf
+
 [*.feature]
 indent_size = 2
 ij_gherkin_keep_indents_on_empty_lines = false
@@ -33,6 +37,17 @@ ij_editorconfig_space_after_comma = true
 ij_editorconfig_space_before_colon = false
 ij_editorconfig_space_before_comma = false
 ij_editorconfig_spaces_around_assignment_operators = true
+
+[*.{kt,kts}]
+# ktlint (pre-commit hook) formats like IntelliJ IDEA's Kotlin formatter.
+ktlint_code_style = intellij_idea
+# Keep a signature's parameters wrapped one per line even when they'd fit on one
+# line, as IntelliJ IDEA's formatter does.
+ktlint_standard_function-signature = disabled
+ktlint_standard_class-signature = disabled
+ij_kotlin_name_count_to_use_star_import = 2147483647
+ij_kotlin_name_count_to_use_star_import_for_members = 2147483647
+ij_kotlin_packages_to_use_import_on_demand = unset
 
 [{*.ant,*.fxml,*.jhm,*.jnlp,*.jrxml,*.pom,*.rng,*.svg,*.tld,*.wadl,*.wsdl,*.xml,*.xsd,*.xsl,*.xslt,*.xul}]
 ij_xml_align_attributes = true
@@ -87,14 +102,14 @@ ij_yaml_space_before_colon = false
 ij_yaml_spaces_within_braces = true
 ij_yaml_spaces_within_brackets = true
 
-# Reviver specific rules: (Added from BashSupport Pro plugin)
+# (Added from BashSupport Pro plugin)
 [{*.bash,*.bats,*.dash,*.ksh,*.mksh,*.sh,.bash_aliases,.bash_logout,.bash_profile,.bashrc,.profile}]
 indent_size = 2
 tab_width = 2
 ij_continuation_indent_size = 2
 ij_shell_before_if_condition_terminator = false
 ij_shell_binary_ops_start_line = false
-ij_shell_blank_lines_around_method = 1
+ij_shell_blank_lines_around_method = 0
 ij_shell_block_linefeed_after_lbrace = true
 ij_shell_block_linefeed_before_rbrace = true
 ij_shell_command_linefeed_after_semicolon = false
