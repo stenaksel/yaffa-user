@@ -1,13 +1,13 @@
 title: Demo
 description: A few aliases to show what the README looks like
 aliases:
-  - name: a4yaffa
+  - name: a4y
     description: Show all YAFFA related aliases (pretty)
     command:
       bash: alias-match yaffa | _show_pretty
 
-  - name: a4yaffa-
-    description: Show all NONE yaffa related aliases (pretty)
+  - name: a4y-
+    description: Show all NOT YAFFA related aliases (pretty)
     command:
       bash: alias-match - yaffa | _show_pretty
 
@@ -16,10 +16,6 @@ aliases:
     command:
       bash: ls -la --color=auto
       ps1: Get-ChildItem -Force
-
-  - name: a4g-my
-    description: Show all non-git aliases with their target commands (see also a4g-)
-    command: "alias | grep -v git | awk -F'[ =]' '{print $2, $3}' | sort -u"
 
   - name: term_
     description: |

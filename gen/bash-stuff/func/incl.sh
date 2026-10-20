@@ -132,7 +132,7 @@ if [[ -f "$_prop_file" ]]; then
 fi
 # The user folder when YAFFA_USER_FOLDER isn't set (SPEC.md §3.1) — the
 # generators' default too; yaffa_main expands a leading '~'.
-_prop_user_default="$(_YaffaProperty "$_prop_file" user_folder.default '~/.yaffa-user')"
+_prop_user_default="$(_YaffaProperty "$_prop_file" yaffa_user_folder.default '~/.yaffa-user')"
 
 # Usage: _YaffaText [-v var] <key> [name value...]
 # @description Print one of the functions' messages (message.<key> in generator.properties) with its <placeholders> filled in, or set var to it; a key the file doesn't have gives message.<key>
@@ -487,17 +487,19 @@ function alias-match() {
   grep "${grep_opts[@]}" -- "$pattern" <<<"$listing"
 }
 
-# @description Load YAFFA into this shell: the alias groups YAFFA_INCL names (every group when it's unset), the project's functions, then the user's own
+# @description Load YAFFA into this shell: the alias groups YAFFA_INCL names (every group when it's unset; the yaffa group always), the project's functions, then the user's own
 function yaffa_main() {
   # The files sourced below run inside this function: the functions and aliases
   # they define are global anyway, and these locals are gone when it returns.
   local _func_dir _stuff_dir _self _user_dir _groups _group _script _text
+  # The files loaded, counted for the summary at the end
+  local _groups_loaded=0 _functions_loaded=0 _user_loaded=0
   _func_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
   # The generated folder (bash-stuff/) this func/ is in
   _stuff_dir="${_func_dir%/*}"
   _self="${_func_dir}/${BASH_SOURCE[0]##*/}"
   # The user folder whose config/func/bash/ functions are sourced last (below):
-  # YAFFA_USER_FOLDER, else user_folder.default (read above) — the same default
+  # YAFFA_USER_FOLDER, else yaffa_user_folder.default (read above) — the same default
   # as the generators. A leading '~' is expanded here, since a quoted
   # YAFFA_USER_FOLDER='~/...' in ~/.bashrc isn't tilde-expanded by bash.
   _user_dir="${YAFFA_USER_FOLDER:-$_prop_user_default}"
@@ -511,14 +513,21 @@ function yaffa_main() {
 
   if [[ -n "${YAFFA_INCL:-}" ]]; then
     _YaffaInfo '(YAFFA in "incl.sh"!) YAFFA_INCL => %s (Loading wanted aliases!)\n' "$YAFFA_INCL"
+    # The yaffa group (yaffa, yaffa-p, yaffa-k) is always loaded, so a user
+    # can regenerate whichever groups YAFFA_INCL names; silently when there's none.
+    if [[ -f "${_stuff_dir}/alias_yaffa.sh" ]]; then
+      source "${_stuff_dir}/alias_yaffa.sh"
+      ((++_groups_loaded))
+    fi
     IFS=',' read -ra _groups <<<"$YAFFA_INCL"
     for _group in "${_groups[@]}"; do
       _group="${_group// /}"
-      [[ -z "$_group" ]] && continue
+      [[ -z "$_group" || "$_group" == yaffa ]] && continue
       _script="${_stuff_dir}/alias_${_group}.sh"
       _YaffaInfo '(YAFFA in "incl.sh"!) => %s\n' "${_script/#"$HOME"/\~}"
       if [[ -f "$_script" ]]; then
         source "$_script"
+        ((++_groups_loaded))
       else
         _YaffaText -v _text no_alias_group group "$_group"
         _YaffaMessage warn "$_text"
@@ -530,6 +539,7 @@ function yaffa_main() {
       _YaffaInfo ' => %s\n' "${_script/#"$HOME"/\~}"
       if [[ -f "$_script" ]]; then
         source "$_script"
+        ((++_groups_loaded))
       else
         printf '  [warn] no such alias file: %s\n' "$_script" >&2
       fi
@@ -537,7 +547,9 @@ function yaffa_main() {
   fi
 
   for _script in "${_func_dir}"/*.sh; do
-    [[ "$_script" == "$_self" || ! -f "$_script" ]] || source "$_script"
+    [[ "$_script" == "$_self" || ! -f "$_script" ]] && continue
+    source "$_script"
+    ((++_functions_loaded))
   done
   # The user's own functions, straight from their user folder's config/func/bash/
   # (not generated), are sourced last, so a function they redefine wins over the
@@ -545,8 +557,13 @@ function yaffa_main() {
   for _script in "${_user_dir}/config/func/bash"/*.sh; do
     # Never this file itself: with the YAFFA repo as user folder, its
     # config/func/bash/ holds incl.sh, and sourcing it would recurse forever.
-    [[ "$_script" == "$_self" || ! -f "$_script" ]] || source "$_script"
+    [[ "$_script" == "$_self" || ! -f "$_script" ]] && continue
+    source "$_script"
+    ((++_user_loaded))
   done
+
+  _YaffaText -v _text loaded groups "$_groups_loaded" functions "$_functions_loaded" user "$_user_loaded"
+  _YaffaInfo '%s\n' "$_text"
 }
 
 yaffa_main

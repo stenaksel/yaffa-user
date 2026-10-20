@@ -1,14 +1,13 @@
 title: Helpers related to Git aliases
-description: Using the Yaffa function 'alias-match' to show or hide listing of  git aliases
+description: Using the Yaffa function 'alias-match' to show or hide listing of git aliases
 
 aliases:
-
   - name: a4g
     description: Show all git related aliases
     command:
-      bash: alias-match git
+      bash: alias-match git | _show_pretty
 
   - name: a4g-
     description: Hide all git related aliases
     command:
-      bash: alias-match - git
+      bash: alias-match - git | _show_pretty

@@ -111,9 +111,9 @@ function kotlin_project_version() {
   return 1
 }
 
-# @description Regenerate gen/bash-stuff/ and gen/ps1-stuff/ with YAFFA-P (the Python generator); from any folder
+# @description Regenerate gen/bash-stuff/ and gen/ps1-stuff/ with YAFFA-P (the Python generator), or run its list, aliases or version command; from any folder
 # @param variable string The name of the environment variable holding the YAFFA source folder (e.g. YAFFA_HOME_FOLDER)
-# @param options string generate's options (e.g. bash, --help)
+# @param options string generate's options (e.g. bash, --help); a first list, aliases or version runs that command instead of generate
 
 function yaffa_p() {
   local variable="$1"
@@ -123,7 +123,12 @@ function yaffa_p() {
     _YaffaText no_yaffa_folder dir "$folder" file YAFFA-P/src/generator.py variable "$variable" >&2
     return 1
   fi
-  python "$folder/YAFFA-P/src/generator.py" generate "$@"
+  # YAFFA-P's own commands go through as they are; anything else is generate's.
+  case "$1" in
+    generate | list | aliases | version) ;;
+    *) set -- generate "$@" ;;
+  esac
+  python "$folder/YAFFA-P/src/generator.py" "$@"
 }
 
 # @description Regenerate gen/bash-stuff/ and gen/ps1-stuff/ with YAFFA-K (the Kotlin generator), or run its include-docs or import-omz command; from any folder

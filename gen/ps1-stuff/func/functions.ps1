@@ -212,11 +212,11 @@ function histfind
 
 <#
 .SYNOPSIS
-  Regenerate gen/bash-stuff/ and gen/ps1-stuff/ with YAFFA-P (the Python generator); from any folder.
+  Regenerate gen/bash-stuff/ and gen/ps1-stuff/ with YAFFA-P (the Python generator), or run its list, aliases or version command; from any folder.
 .PARAMETER variable
   The name of the environment variable holding the YAFFA source folder (e.g. YAFFA_HOME_FOLDER).
 .PARAMETER options
-  generate's options (e.g. bash, --help).
+  generate's options (e.g. bash, --help); a first list, aliases or version runs that command instead of generate.
 #>
 function yaffa_p
 {
@@ -229,7 +229,12 @@ function yaffa_p
         Write-Warning (_YaffaText no_yaffa_folder @{ dir = $folder; file = 'YAFFA-P/src/generator.py'; variable = $variable })
         return
     }
-    python $generator generate @options
+    # YAFFA-P's own commands go through as they are; anything else is generate's.
+    if (-not ($options.Count -and $options[0] -in 'generate', 'list', 'aliases', 'version'))
+    {
+        $options = @('generate') + $options
+    }
+    python $generator @options
 }
 
 <#

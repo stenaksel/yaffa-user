@@ -643,7 +643,7 @@ if (Test-Path -LiteralPath $_propFile -PathType Leaf)
 }
 # The user folder when YAFFA_USER_FOLDER isn't set (SPEC.md §3.1) — the
 # generators' default too; yaffa_main expands a leading '~'.
-$_propUserDefault = _YaffaProperty $_propFile 'user_folder.default' '~/.yaffa-user'
+$_propUserDefault = _YaffaProperty $_propFile 'yaffa_user_folder.default' '~/.yaffa-user'
 Remove-Variable _propFile
 
 <#
@@ -676,13 +676,27 @@ function _YaffaInfo
 
 function yaffa_main
 {
-    _YaffaInfo "YAFFA user folder::: $( Format-HomePath $env:YAFFA_USER_FOLDER )"   # -> ~/.yaffa-user
+    # Set location of your own yaffa customization folder
+    if (-not $env:YAFFA_USER_FOLDER) {
+        _YaffaInfo "YAFFA_USER_FOLDER environment variable was not configured!"
+        _YaffaInfo "YAFFA_USER_FOLDER will use default value = $_propUserDefault!"
+        # A leading '~' is the home folder (SPEC.md §3.1).
+        $env:YAFFA_USER_FOLDER = if ($_propUserDefault -match '^~([/\\]|$)')
+        {
+            $HOME + $_propUserDefault.Substring(1)
+        }
+        else
+        {
+            $_propUserDefault
+        }
+    }
+    _YaffaInfo "YAFFA_USER_FOLDER ==> $( Format-HomePath $env:YAFFA_USER_FOLDER )"
 
     $_funcDir = $PSScriptRoot
     # The generated folder (ps1-stuff\) this func\ is in
     $_stuffDir = Split-Path -Parent $_funcDir
     # The user folder whose config/func/ps1/ functions are dot-sourced last (below):
-    # YAFFA_USER_FOLDER, else user_folder.default (read above) — the same
+    # YAFFA_USER_FOLDER, else yaffa_user_folder.default (read above) — the same
     # default as the generators. A leading '~' is the home folder.
     $_userDir = if ($env:YAFFA_USER_FOLDER)
     {
@@ -700,18 +714,21 @@ function yaffa_main
 
     # "name => cmd" steps of an alias chain not printed yet (see _YaffaCall)
     $global:_YaffaSteps = @()
+    # The files loaded, counted for the summary at the end
+    $_groupsLoaded = 0
+    $_functionsLoaded = 0
+    $_userLoaded = 0
 
     _YaffaInfo "YAFFA are used for adding useful functions and aliases to this shell."
     _YaffaInfo "YAFFA are included and initialized by `"$PSCommandPath`":"
     _YaffaInfo ""
     if (-not $env:YAFFA_INCL)
     {
-        _YaffaInfo ""
-        _YaffaInfo "=> _Will load all available functions and aliases! (No YAFFA_INCL variable found!)"
+        _YaffaInfo "=> Will load all available functions and aliases! (No YAFFA_INCL variable found!)"
     }
     else
     {
-        _YaffaInfo "Found2 YAFFA_INCL = `"$( $env:YAFFA_INCL )`""
+        _YaffaInfo "Found YAFFA_INCL = `"$( $env:YAFFA_INCL )`""
         _YaffaInfo "=> Content specifies which functions and aliases to load!"
     }
     _YaffaInfo "   _stuffDir = `"$_stuffDir`""
@@ -723,11 +740,25 @@ function yaffa_main
 
     if ($env:YAFFA_INCL)
     {
-        _YaffaInfo "YAFFA in 'incl.ps1'!XXXX YAFFA_INCL => $( $env:YAFFA_INCL ) (Loading wanted aliases!)"
+        _YaffaInfo "YAFFA in 'incl.ps1'! YAFFA_INCL => $( $env:YAFFA_INCL ) (Loading wanted aliases!)"
+        # The yaffa group (yaffa, yaffa-p, yaffa-k) is always loaded, so a user
+        # can regenerate whichever groups YAFFA_INCL names; silently when there's none.
+        $_module = Join-Path $_stuffDir 'alias_yaffa.psd1'
+        $_script = Join-Path $_stuffDir 'alias_yaffa.ps1'
+        if (Test-Path -LiteralPath $_module)
+        {
+            Import-Module $_module -Global -Force -DisableNameChecking
+            $_groupsLoaded++
+        }
+        elseif (Test-Path -LiteralPath $_script)
+        {
+            . $_script
+            $_groupsLoaded++
+        }
         foreach ($_group in ($env:YAFFA_INCL -split ','))
         {
             $_group = $_group.Trim()
-            if (-not $_group)
+            if (-not $_group -or $_group -eq 'yaffa')
             {
                 continue
             }
@@ -737,14 +768,16 @@ function yaffa_main
             # Import-Module would warn about each module on every shell start.
             $_module = Join-Path $_stuffDir "alias_$_group.psd1"
             $_script = Join-Path $_stuffDir "alias_$_group.ps1"
-            _YaffaInfo "YAFFA in 'incl.ps1'!XXXX 0=> $_module / $_script"
+            _YaffaInfo "YAFFA in 'incl.ps1'! 0=> $_module / $_script"
             if (Test-Path -LiteralPath $_module)
             {
                 Import-Module $_module -Global -Force -DisableNameChecking
+                $_groupsLoaded++
             }
             elseif (Test-Path -LiteralPath $_script)
             {
                 . $_script
+                $_groupsLoaded++
             }
             else
             {
@@ -754,16 +787,18 @@ function yaffa_main
     }
     else
     {
-        _YaffaInfo "YAFFA in 'incl.ps1'!XXXX YAFFA_INCL NOT FOUND! Loading all available aliases!"
+        _YaffaInfo "YAFFA in 'incl.ps1'! YAFFA_INCL NOT FOUND! Loading all available aliases!"
         foreach ($_module in (Get-ChildItem -Path $_stuffDir -Filter 'alias_*.psd1' -File -ErrorAction SilentlyContinue))
         {
-            _YaffaInfo "YAFFA in 'incl.ps1'!XXXX 1=> $( $_module.FullName )"
+            _YaffaInfo "YAFFA in 'incl.ps1' -Filter 'alias_*.psd1'! 1=> $( $_module.FullName )"
             Import-Module $_module.FullName -Global -Force -DisableNameChecking
+            $_groupsLoaded++
         }
         foreach ($_script in (Get-ChildItem -Path $_stuffDir -Filter 'alias_*.ps1' -File -ErrorAction SilentlyContinue))
         {
-            _YaffaInfo "YAFFA in 'incl.ps1'!XXXX 1=> $( $_script.FullName )"
+            _YaffaInfo "YAFFA in 'incl.ps1' -Filter 'alias_*.ps1' ! 2=> $( $_script.FullName )"
             . $_script.FullName
+            $_groupsLoaded++
         }
     }
 
@@ -771,10 +806,11 @@ function yaffa_main
     {
         if ($_script.FullName -ne $PSCommandPath)
         {
-            _YaffaInfo "YAFFA in 'incl.ps1'!XXXX 2=> . $( $_script.FullName )"
-            _YaffaInfo "YAFFA in 'incl.ps1'!XXXX 2=> . $( Format-HomePath $_script.FullName )"
+            _YaffaInfo "YAFFA in 'incl.ps1'! 3=>  $( Format-HomePath $_script.FullName )"
+            _YaffaInfo "YAFFA in 'incl.ps1'! 3==> $( $_script.FullName )"
 
             . $_script.FullName
+            $_functionsLoaded++
         }
     }
     # The user's own functions, straight from their user folder's config/func/ps1/
@@ -789,11 +825,14 @@ function yaffa_main
         {
             continue
         }
-        _YaffaInfo "YAFFA in 'incl.ps1'!XXXX 3=> . $( $_script.FullName )"
+        _YaffaInfo "YAFFA in 'incl.ps1'! 4=> . $( $_script.FullName )"
         . $_script.FullName
+        $_userLoaded++
     }
 
-    Remove-Variable _funcDir, _stuffDir, _userDir, _propUserDefault, _group, _script, _module -ErrorAction Ignore
+    _YaffaInfo (_YaffaText loaded @{ groups = $_groupsLoaded; functions = $_functionsLoaded; user = $_userLoaded })
+
+    Remove-Variable _funcDir, _stuffDir, _userDir, _propUserDefault, _group, _script, _module, _groupsLoaded, _functionsLoaded, _userLoaded -ErrorAction Ignore
 }
 
 . yaffa_main

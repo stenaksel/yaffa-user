@@ -1,6 +1,6 @@
 title: My - My own aliases
 # Your own aliases (moved here from the project's config/alias_my.yaml).
-# This file is in your user folder ($YAFFA_USER_FOLDER, default ~/.yaffa),
+# This file is in your user folder ($YAFFA_USER_FOLDER, default ~/.yaffa-user),
 # outside the repo. An alias here with the same name as a project alias
 # replaces it. You can splice the project's requirements (e.g. req_python).
 
@@ -27,6 +27,26 @@ aliases:
     command:
       bash: git config --list --show-origin
 
+  - name: gcom
+    command: git checkout main
+    description: "Change to branch: main"
+    requires:
+      - req_git
+
+  - name: gld
+    command: git log --pretty=format:"%h %ad %s" --date=short
+    description: Show the log one commit per line — short hash, date and subject
+    requires:
+      - req_git
+
+  - name: mi
+    command: mvn install
+    description: Build, test and install the project into the local repository (without clean)
+
+  - name: mdu
+    synonym: mvddu
+    command: mvn versions:display-dependency-updates
+    description: Maven Display Dependency Updates (the same as mcu-d)
 
   - name: mrep
     command: python -m webbrowser https://search.maven.org/

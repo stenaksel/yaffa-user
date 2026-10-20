@@ -27,13 +27,14 @@ function prompt {
 #Write-Host "YAFFA config end!"
 ## ==== YAFFA config end ====
 
-# ==== Sten Aksel YAFFA config start ====
+# ==== Sten Aksel YAFFA PowerShell importer ====
+$env:YAFFA_INCL = 'yaffa, yaffa-dev'
 $env:YAFFA_HOME_FOLDER = Join-Path $HOME 'code/YAFFA'       # yaffa "home" source code root folder
-$yaffaInclFile = Join-Path $env:YAFFA_HOME_FOLDER 'docs/fragments/init-ps1.ps1'
+$yaffaImportFile = Join-Path $env:YAFFA_HOME_FOLDER '\yaffa_importer.ps1'
 
-Write-Host "PowerShell $($PSVersionTable.PSVersion) profile: $profile"
-Write-Host " adding YAFFA with: $yaffaInclFile"
-. "$yaffaInclFile"
-Remove-Variable yaffaInclFile
+Write-Host "PowerShell version: $($PSVersionTable.PSVersion) "
+Write-Host "PowerShell profile: $profile"
+Write-Host " adding YAFFA with: $yaffaImportFile"
+. "$yaffaImportFile"
+Remove-Variable yaffaImportFile
 Write-Host "==== Sten Aksel YAFFA config end ===="
-# ==== YAFFA config end ====

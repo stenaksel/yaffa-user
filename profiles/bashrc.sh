@@ -1,11 +1,10 @@
 #!/usr/bin/env bash
 # {user}\.bashrc
-# =============== 
+# ===============
 # ~\.bashrc <- executed by bash for non-login shells.
 # ==================================================
 export HISTCONTROL=ignoredups # ignore consecutive duplicates
 export HISTCONTROL=erasedups # erase all earlier duplicates, keep only last
-export YAFFA_USER_FOLDER="$HOME/.yaffa-user"
 
 export LC_ALL=en_US.UTF-8 LANG=en_US.UTF-8 # So sorting order, date formats, and error messages are always in US English
  # Get the filename
@@ -236,7 +235,7 @@ function test_printf() {
 
   if ((param_count == 0)); then
     #        printf ' [%s] without any params!\n' "${LINENO[0]}" >&2
-    alert "\t[${LINENO[0]}] Error: Missing argument to function $func_name (caller @ $line_no_caller)" >&2
+    _alert "\t[${LINENO[0]}] Error: Missing argument to function $func_name (caller @ $line_no_caller)" >&2
     return 1
   else
     printf -- '[%s] ENTERED %s (caller @ %s)' "${LINENO[0]}" "$func_name" "$line_no_caller" >&2
@@ -268,13 +267,13 @@ function printf_tester() {
 
   echo 'test_printf 0:'
   test_printf
-  alert '-----'
+  _alert '-----'
   echo 'test_printf 1:'
   test_printf 'passing one param'
-  alert '-----'
+  _alert '-----'
   echo 'test_printf 2:'
   test_printf 'passing two params' 'this is second'
-  alert '-----'
+  _alert '-----'
   echo 'test_printf 1 variable:'
   first='A string variable'
   test_printf "${first}"
@@ -307,7 +306,7 @@ function dbg_printf() {
   local param_count=$#
   local func_name="${FUNCNAME[0]}"
   if ((param_count == 0)); then
-    alert "Error: missing argument to function %s from caller:1 %s" "$func_name" "$(get_caller_info 1)" >&2
+    _alert "Error: missing argument to function %s from caller:1 %s" "$func_name" "$(get_caller_info 1)" >&2
     return # TODO: Is it OK to return here?
   fi
   debug_show_params
@@ -350,7 +349,7 @@ function dbg_printf() {
   #    #    printf 'XX%bXX THIS IS PRINTED IN THE COLOR XX%bXX' "$color" "$COL_"
   #
   #    if ((param_count == 0)); then
-  #        alert "Error: missing argument to function %s from caller: %s" "$func_name" "$(get_caller_info 1)"
+  #        _alert "Error: missing argument to function %s from caller: %s" "$func_name" "$(get_caller_info 1)"
   #        println "\tA==="
   #        debug_show_params "$@"
   #        println "\tB==="
@@ -366,7 +365,7 @@ function dbg_printf() {
   #        shift                                    # Remove the color argument
   #    elif [[ "$1" =~ ^COL_[A-Za-z0-9_]+$ ]]; then # 1.param value is the name of a color #TODO use only: A-Z_
   #        if [[ ! -v "$1" ]]; then
-  #            alert "Passed argument '$1' to 'function %s' from caller: '%s' have not been declared! (Maybe a TYPO?)" \
+  #            _alert "Passed argument '$1' to 'function %s' from caller: '%s' have not been declared! (Maybe a TYPO?)" \
   #                "$func_name" "$(get_caller_info 1)"
   #            #            printf '\tError: Unknown argument (%s) to 'function %s' from caller: '%s'\n' "$func_name" "$(get_caller_info 1)"
   ##            return
@@ -483,7 +482,7 @@ function debug_INTERNAL() {
   #    dbg_println "$@"
 }
 
-function alert() {
+function _alert() {
   printf -- ' 😡%b ' "$COL_ALERT"
   printf -- " $@"
   # reset color (with constant 'COL_') & add a newline
@@ -724,8 +723,8 @@ function my_smart_printf() {
       caller_file="$HOME/$caller_file"
     else
       # Error: Cannot locate the source file
-      alert "DEBUG: Source file '%s' not found. Cannot parse variable name.\n" "$caller_file"
-      alert 'DEBUG: Source file "%s" not found. Cannot parse variable name.\n\' "$caller_file"
+      _alert "DEBUG: Source file '%s' not found. Cannot parse variable name.\n" "$caller_file"
+      _alert 'DEBUG: Source file "%s" not found. Cannot parse variable name.\n\' "$caller_file"
       # Return or proceed with just value
       dbg_println "Actual value passed is:%b $param\" COL_CYAN
             dbg_println 'Actual value passed is:%b %s" COL_CYAN "$param"
@@ -745,8 +744,7 @@ function my_smart_printf() {
     debug_show_pos
     dbg_println "You passed the variable named: %b'$detected_var_name' %b= $param %b(from line $caller_line_num in '$caller_file')" COL_YELLOW COL_CYAN COL_GRAY
   else
-    #        alert "Could not detect a variable name in source:"
-    alert "Could not detect a variable name in source: $source_code_line \t%b <- line $caller_line_num in '$caller_file'" "$COL_CYAN"
+    _alert "Could not detect a variable name in source: $source_code_line \t%b <- line $caller_line_num in '$caller_file'" "$COL_CYAN"
     dbg_println COL_YELLOW "$source_code_line \t%b <- line $caller_line_num in '$caller_file'" COL_GRAY
   fi
 
@@ -818,17 +816,13 @@ function get_func_name() {
 
   # Validate that stack_index is a non-negative integer
   if [[ ! "$stack_index" =~ ^[0-9]+$ ]]; then
-    #         alert 'Error: Invalid stack_index argument1: "%s" (when calling "%s") - Must be a non-negative integer!\n' "HALLO" "${FUNCNAME[0]}" >&2
-    alert 'Error: Invalid stack_index argument1: "%s" (when calling "%s") - Must be a non-negative integer!\n' "${stack_index}" "${FUNCNAME[0]}" >&2
-    # alert 'Error: Invalid stack_index argument1: "%s" (when calling "%s") - Must be a non-negative integer!\n' "$stack_index" "${FUNCNAME[0]}" >&2
-    # printf 'Error: Invalid stack_index argument1: "%s" (when calling "%s") - Must be a non-negative integer!\n' "$stack_index" "${FUNCNAME[0]}" >&2
+    _alert 'Error: Invalid stack_index argument1: "%s" (when calling "%s") - Must be a non-negative integer!\n' "${stack_index}" "${FUNCNAME[0]}" >&2
     return 2
   fi
 
   local status=0
   local func_name="?"
   printf "DEBUG: stack_index=$stack_index ${FUNCNAME[0]} was called from the file0 ${BASH_SOURCE[0]} at line number ${LINENO[0]} \n\n"
-  #    printf "DEBUG: ${FUNCNAME[0]} was called from the file0 ${BASH_SOURCE[1]} at line number ${BASH_LINENO[0]}\n"
   return 1
 
   #    printf "(si) $stack_index"
@@ -867,13 +861,13 @@ function get_caller_line() {
 
   # Validate that stack_index is a non-negative integer
   if [[ ! "$stack_index" =~ ^[0-9]+$ ]]; then
-    alert 'Error "%s": Invalid stack_index argument2: "%s" (when calling "%s") - Must be a non-negative integer!\n' "hallo" "$stack_index" "${FUNCNAME[0]}" >&2
+    _alert 'Error "%s": Invalid stack_index argument2: "%s" (when calling "%s") - Must be a non-negative integer!\n' "hallo" "$stack_index" "${FUNCNAME[0]}" >&2
     return 2
   fi
 
   # Ensure the requested stack frame exists
   if [[ "$stack_index" -ge "$max_stack_index" ]]; then
-    alert 'Error: stack_index out of bounds: "%d" (Max index is "%d" in this call to "%s")!\n' "$stack_index" "$((max_stack_index - 1))" "${FUNCNAME[0]}" >&2
+    _alert 'Error: stack_index out of bounds: "%d" (Max index is "%d" in this call to "%s")!\n' "$stack_index" "$((max_stack_index - 1))" "${FUNCNAME[0]}" >&2
     return 1
   fi
 
@@ -882,6 +876,7 @@ function get_caller_line() {
 
 function get_caller_info() {
   local stack_index="${1:-0}"
+  printf 'get_caller_info()\n'
   # Check if we have 1 argument and if it is a valid integer (digits only)
   if [[ $# -eq 1 && "$1" =~ ^[0-9]+$ ]]; then
     stack_index="$1"
@@ -944,8 +939,8 @@ function is_bash_stuff_settings_OK() {
   if [[ -z "$BASH_STUFF_PATH" ]]; then # The -z operator directly checks if a string is empty
  #    debug_show_pos
     dbg_println "Reported by ${FUNCNAME[0]}:"
-    alert 'BASH_STUFF_PATH not configured!'
-    alert 'You need to set BASH_STUFF_PATH to location of bash-stuff folder!'
+    _alert 'BASH_STUFF_PATH not configured!'
+    _alert 'You need to set BASH_STUFF_PATH to location of bash-stuff folder!'
     dbg_println COL_YELLOW "\tFailure reported! ( => Returning from $(get_caller_info 0) )"
     return 1 # Signal failure
   fi
@@ -966,7 +961,7 @@ function is_bash_stuff_settings_OK() {
   debug_show_pos
   #    [[ -f "$BASH_STUFF_PATH/bashrc_incl.sh" ]] && dbg_println "Found xxx bashrc_incl.sh in 'BASH_STUFF_PATH' -> $BASH_STUFF_PATH"
   if [[ ! -f "$BASH_STUFF_PATH/src/bashrc_incl.sh" ]]; then
-    alert 'Could not find bashrc_incl.sh in "BASH_STUFF_PATH": %s!' "$BASH_STUFF_PATH/src"
+    _alert 'Could not find bashrc_incl.sh in "BASH_STUFF_PATH": %s!' "$BASH_STUFF_PATH/src"
     dbg_println '\tReturning from: %s!' "$(get_caller_info 0)"
     return 1 # Signal failure
   else
@@ -996,8 +991,10 @@ function test_something {
 
 function include_yaffa() {
   # ==== Sten Aksel YAFFA config start ====
-  export YAFFA_HOME_FOLDER="$HOME/code/YAFFA"       # yaffa "home" source code root folder; YAFFA's own aliases run from it
+  export YAFFA_HOME_FOLDER="$HOME/code/YAFFA" # yaffa "home" source code root folder; YAFFA's own aliases run from it
   printf 'Bash profile: %s\n' "${BASH_SOURCE[0]}"
+  export YAFFA_USER_FOLDER="$HOME/.yaffa-user"
+
   # ==== Sten Aksel YAFFA config end ====
 
   # ==== Start YAFFA ====
@@ -1009,18 +1006,23 @@ function include_yaffa() {
     yaffa_user_folder="$HOME/.yaffa-user"
     printf 'Environment variable YAFFA_USER_FOLDER not set, using default: %s\n' '~/.yaffa-user'
   fi
+  _alert 'Bash HERE 1'
   # A quoted '~' isn't expanded by bash; expand a leading '~' or '~/' (but not '~user')
   case $yaffa_user_folder in
-    '~')   yaffa_user_folder=$HOME ;;
-    '~/'*) yaffa_user_folder="$HOME/${yaffa_user_folder#\~/}" ;;
+  '~') yaffa_user_folder=$HOME ;;
+  '~/'*) yaffa_user_folder="$HOME/${yaffa_user_folder#\~/}" ;;
   esac
   yaffa_user_folder="${yaffa_user_folder%/}" # drop a trailing slash to avoid '//' in paths
 
   # Your generated files (project + your own aliases) are in <user folder>/gen/bash-stuff
   local yaffa_incl="$yaffa_user_folder/gen/bash-stuff/func/incl.sh"
+  _alert 'Bash HERE 2'
 
- #readonly YAFFA_INCL='default, git, kt, mvn, my, yaffa'   # optional; omit to load all groups
- #readonly BASH_STUFF_SHOW_ALIASES='kt, my' # <- Configure the aliases to show on startup
+#  readonly YAFFA_INCL='yaffa, yaffa-dev'
+  readonly YAFFA_INCL='demo'
+  #readonly YAFFA_INCL='default, git, kt, mvn, my, yaffa'   # optional; omit to load all groups
+  #readonly BASH_STUFF_SHOW_ALIASES='kt, my' # <- Configure the aliases to show on startup
+  _alert 'Bash HERE 3'
 
   local yaffa_generate_hint='Run a YAFFA generator (it creates <user folder>/gen); put your own aliases in <user folder>/config. YAFFA not loaded.'
   if [[ ! -d "$yaffa_user_folder" ]]; then
@@ -1028,13 +1030,19 @@ function include_yaffa() {
     printf 'WARNING: %s\n' "$yaffa_generate_hint" >&2
     return 1
   fi
+  _alert 'Bash HERE 4'
+
   if [[ ! -f "$yaffa_incl" ]]; then
     printf "WARNING: YAFFA user folder has no generated files (missing '%s').\n" "$yaffa_incl" >&2
     printf 'WARNING: %s\n' "$yaffa_generate_hint" >&2
     return 1
   fi
+  _alert 'Bash HERE 5'
 
   source "$yaffa_incl"
+  _alert 'Bash HERE 6'
+  _alert '-----1'
+
   printf 'YAFFA loaded "bash_stuff"!\n'
   return 0
 
@@ -1057,7 +1065,7 @@ function shell_startup() {
   dbg_printf "(_) ${FUNCNAME[0]} was called from the file ${BASH_SOURCE[0]} at line number ${LINENO[0]}\n" >&2
   return
   is_bash_stuff_settings_OK \
-    || alert "Returning from $(get_caller_info)" \
+    || _alert "Returning from $(get_caller_info)" \
     && return 1
   #    printf 'DEBUG: (get_caller_line 0)="%d" (line position here in function "%s" writing this)\n' "$(get_caller_line 0)" "${FUNCNAME[0]}"
   #    printf 'DEBUG: (get_caller_line _)="%d" (line where this function "%s" was called from)\n' "$(get_caller_line)" "${FUNCNAME[0]}"
@@ -1115,7 +1123,7 @@ function shell_startup() {
   #    debug_show_pos "0===$COL_CYAN === === === === === === === === === === === === === === === === "
   #    debug_show_pos
   #    debug_show_pos "0===$COL_CYAN === === === === === === === === === === === === === === === === "
-  #    is_bash_stuff_settings_OK || alert "Returning from $(get_caller_info 0)" #&& return 1
+  #    is_bash_stuff_settings_OK || _alert "Returning from $(get_caller_info 0)" #&& return 1
   #    local importFile="$BASH_STUFF_PATH/src/bash_stuff_examples.sh"
   #    debug_show_pos 'About to source %s!' "$importFile"
   #    [[ -v BASH_STUFF_PATH && -f "$importFile" ]] && source "$importFile"
@@ -1133,17 +1141,17 @@ function shell_startup() {
   #    println "$MSG_FMT" "$COL_RED" "$COL_WHITE" "white"
   #    printf "printf : "
   #    printf "$MSG_FMT \n" "$COL_RED" "$COL_" "back to normal"
-  #    printf "alert  : "
-  #    alert "$MSG_FMT" "$COL_RED" "$COL_YELLOW" "yellow"
-  #    printf "alert   (with yellow string):"
-  #    alert "%b$MSG_FMT" "$COL_YELLOW" "$COL_RED" "$COL_YELLOW" "yellow"
+  #    printf "_alert  : "
+  #    _alert "$MSG_FMT" "$COL_RED" "$COL_YELLOW" "yellow"
+  #    printf "_alert   (with yellow string):"
+  #    _alert "%b$MSG_FMT" "$COL_YELLOW" "$COL_RED" "$COL_YELLOW" "yellow"
   #    debug_show_pos "$COL_CYAN 2=== === === === === === === === === === === === === === === === === "
   #    debug_shell_vars 'COL_' 'Declared color-constants:'
   #    #    debug_shell_vars '__git_' 'Declared git-constants:'
   #    #    debug_shell_vars
   #    #    show_rc_color_examples
   #    debug_show_pos "Returning from: $COL_ALERT" && return 1
-  #    is_bash_stuff_settings_OK || alert "Returning from $(get_caller_info 0)" #&& return 1
+  #    is_bash_stuff_settings_OK || _alert "Returning from $(get_caller_info 0)" #&& return 1
   #
   #    # Import the include script for 'bash-stuff'
   #    #    debug_show_pos
@@ -1194,7 +1202,7 @@ function shell_startup() {
   #
   #    # The -v operator checks if a variable is set (for Bash 4.2+).
   #    if [[ ! -v 'xBASH_STUFF_PATH' ]]; then
-  #        alert "DEBUG: - - -C- Didn't find the environment variable 'BASH_STUFF_PATH'! ( $BASH_STUFF_PATH )\n"
+  #        _alert "DEBUG: - - -C- Didn't find the environment variable 'BASH_STUFF_PATH'! ( $BASH_STUFF_PATH )\n"
   #        printf "DEBUG: \n$BSC_ALERT                                                                             $BSC_"
   #        printf "DEBUG: \n$BSC_ALERT  $BSC_                                                                         $BSC_ALERT  $BSC_"
   #        printf "DEBUG: \n$BSC_ALERT  $BSC_ $_FG_RED ERROR!  _Variable$_FG_CYAN BASH_STUFF_PATH$_FG_RED is NOT DECLARED!                      $BSC_ALERT  $BSC_"
@@ -1209,12 +1217,12 @@ function shell_startup() {
   #    #   return 1 # Signal failure
   #    fi
   #    if [[ ! -e "$BASH_STUFF_PATH" ]]; then
-  #        alert "DEBUG: \n${BSC_ALERT}WARNING! Location set by 'BASH_STUFF_PATH' does not exist! -> %s $BSC_\n\n" "$BASH_STUFF_PATH"
+  #        _alert "DEBUG: \n${BSC_ALERT}WARNING! Location set by 'BASH_STUFF_PATH' does not exist! -> %s $BSC_\n\n" "$BASH_STUFF_PATH"
   #        printf "DEBUG: \n${BSC_ALERT}WARNING! Location set by 'BASH_STUFF_PATH' does not exist! -> %s $BSC_\n\n" "$BASH_STUFF_PATH"
   #        return 1 # Signal failure
   #    fi
   #    if [[ ! -e "$BASH_STUFF_PATH/bashrc_incl.sh" ]]; then
-  #        alert "DEBUG:  $_FG_RED WARNING!$_BSC_ALERT bashrc_incl.sh$BSC_ $_FG_RED=> NOT found (in $BASH_STUFF_PATH)!$BSC_\n"
+  #        _alert "DEBUG:  $_FG_RED WARNING!$_BSC_ALERT bashrc_incl.sh$BSC_ $_FG_RED=> NOT found (in $BASH_STUFF_PATH)!$BSC_\n"
   #        printf "DEBUG: \n$BSC_ALERT                                                                             $BSC_"
   #        printf "DEBUG:  $_FG_RED WARNING!$_BSC_ALERT bashrc_incl.sh$BSC_ $_FG_RED=> NOT found (in $BASH_STUFF_PATH)!$BSC_\n"
   #        printf "DEBUG: \n$BSC_ALERT                                                                             $BSC_"
@@ -1295,7 +1303,7 @@ function shell_startup() {
 
 #debug_show_pos "(HERE before calling 'shell_startup')$COL_CYAN"
 
-#shell_startup || alert "GOT ERROR! Check output!"
+#shell_startup || _alert "GOT ERROR! Check output!"
 #dbg_println "-- AAA"
 #println 'get_caller_line:'
 #printf 'DEBUG: (get_caller_line)="%d"\n' "$(get_caller_line)"
@@ -1315,17 +1323,17 @@ function shell_startup() {
 #return 0
 #echo "test_printf 0"
 #test_printf
-#alert '-----'
+#_alert '-----'
 #echo "test_printf 1"
 #test_printf 'passing one param'
-#alert '-----'
+#_alert '-----'
 #echo "test_printf 2"
 #test_printf 'passing two params' 'this is second'
-#alert '-----'
+#_alert '-----'
 #echo "test_printf 1 variable"
 #first='A string variable'
 #test_printf "${first}"
-alert '-----1'
+_alert '-----1'
 
 #
 #    stack_index="${1:-<?>}"
@@ -1335,16 +1343,17 @@ alert '-----1'
 #test_printf 'A\t: first param="%s" \n' "${1:-<?>}"
 #    test_printf 'B\t: stack_index=%s \n' "${stack_index}"
 #    test_printf "C\t: stack_index=${stack_index} \n"
-alert '-----2'
+_alert '-----2'
 #return 0
 printf_tester "${1:-<?>}"
-echo "==> About to source bashrc_incl.sh" >&2
+#echo "==> About to source bashrc_incl.sh" >&2
 #source $HOME/code/bash-stuff/src/bashrc_incl.sh
 #return 0
 
-alert '-----3: Calling shell_startup'
+_alert '-----3: Calling shell_startup'
 echo "Calling shell_startup" >&2
 shell_startup
+_alert '-----4'
 return 0
 printf '@0 %s' "$(get_caller_info 0)"
 printf '@0 %s' "$(test_get_caller_info 0)"
