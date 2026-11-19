@@ -169,6 +169,7 @@ function println() { # printf + turn off color and add a newline
 
 function debug_show_params() {
   echo 'TODO debug_show_params'
+  local param_count=$#
   # Loop from 1 to the total number of parameters
   local i
   for (( i = 1; i <= param_count; i++ )); do
