@@ -1015,10 +1015,10 @@ function include_yaffa() {
   yaffa_user_folder="${yaffa_user_folder%/}" # drop a trailing slash to avoid '//' in paths
 
   # Your generated files (project + your own aliases) are in <user folder>/gen/bash-stuff
-  local yaffa_incl="$yaffa_user_folder/gen/bash-stuff/func/incl.sh"
+  local yaffaImportFile="$yaffa_user_folder/gen/bash-stuff/func/incl.sh"
   _alert 'Bash HERE 2'
 
-#  readonly YAFFA_INCL='yaffa, yaffa-dev'
+#  readonly YAFFA_INCL='default, yaffa, yaffa-dev'
   readonly YAFFA_INCL='demo'
   #readonly YAFFA_INCL='default, git, kt, mvn, my, yaffa'   # optional; omit to load all groups
   #readonly BASH_STUFF_SHOW_ALIASES='kt, my' # <- Configure the aliases to show on startup
@@ -1032,14 +1032,14 @@ function include_yaffa() {
   fi
   _alert 'Bash HERE 4'
 
-  if [[ ! -f "$yaffa_incl" ]]; then
-    printf "WARNING: YAFFA user folder has no generated files (missing '%s').\n" "$yaffa_incl" >&2
+  if [[ ! -f "$yaffaImportFile" ]]; then
+    printf "WARNING: YAFFA user folder has no generated files (missing '%s').\n" "$yaffaImportFile" >&2
     printf 'WARNING: %s\n' "$yaffa_generate_hint" >&2
     return 1
   fi
   _alert 'Bash HERE 5'
 
-  source "$yaffa_incl"
+  source "$yaffaImportFile"
   _alert 'Bash HERE 6'
   _alert '-----1'
 

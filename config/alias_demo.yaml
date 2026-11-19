@@ -25,3 +25,12 @@ aliases:
     command:
       bash: bash --version
       ps1: $PSVersionTable.PSVersion
+
+  - name: failer
+    description: |
+      Just an example alias (Working only if environment variable ENV_VAR have been declared)!
+    command: echo 'Found environment variable ENV_VAR, so the "failer" alias printed this!'
+    requires:
+      - env: ENV_VAR
+        fail: The environment variable ENV_VAR must be set!
+

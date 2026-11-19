@@ -31,12 +31,12 @@ function _user_full_name() {
 # @description Print a greeting message
 # @param names string One or more names to greet (defaults to the OS user's full name)
 
-function greet_person() { # example function for alias "greet"
+function salute() { # example function for alias "greet"
   local joined
   (($#)) || set -- "$(_user_full_name)"
   joined="$(printf '%s, ' "$@")"
   joined="${joined%, }"
-  echo "Hello${joined:+, $joined}!"
+  echo "Hello, welcome${joined:+, $joined}!"
 }
 
 # @description Detect the Kotlin version configured by the Gradle or Maven project in a directory
@@ -123,7 +123,7 @@ function yaffa_p() {
     _YaffaText no_yaffa_folder dir "$folder" file YAFFA-P/src/generator.py variable "$variable" >&2
     return 1
   fi
-  # YAFFA-P's own commands go through as they are; anything else is generate's.
+  # YAFFA-P's own commands go through as they are; anything else is generated.
   case "$1" in
     generate | list | aliases | version) ;;
     *) set -- generate "$@" ;;
@@ -145,7 +145,7 @@ function yaffa_k() {
     _YaffaText no_yaffa_folder dir "$folder" file YAFFA-K/gradlew variable "$variable" >&2
     return 1
   fi
-  # YAFFA-K's own commands go through as they are; anything else is generate's.
+  # YAFFA-K's own commands go through as they are; anything else is generated.
   local command="generate "
   [[ $1 == include-docs || $1 == import-omz ]] && command=""
   # When YAFFA-K itself fails (e.g. include-docs --check), it has said why:

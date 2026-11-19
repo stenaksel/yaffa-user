@@ -641,7 +641,7 @@ if (Test-Path -LiteralPath $_propFile -PathType Leaf)
     }
     Remove-Variable _propLine -ErrorAction Ignore
 }
-# The user folder when YAFFA_USER_FOLDER isn't set (SPEC.md §3.1) — the
+# The user folder when YAFFA_USER_FOLDER isn't specified (SPEC.md §3.1) — the
 # generators' default too; yaffa_main expands a leading '~'.
 $_propUserDefault = _YaffaProperty $_propFile 'yaffa_user_folder.default' '~/.yaffa-user'
 Remove-Variable _propFile
@@ -722,7 +722,9 @@ function yaffa_main
     _YaffaInfo "YAFFA are used for adding useful functions and aliases to this shell."
     _YaffaInfo "YAFFA are included and initialized by `"$PSCommandPath`":"
     _YaffaInfo ""
-    if (-not $env:YAFFA_INCL)
+    # Every alias group when YAFFA_INCL is unset, empty or '*'
+    $_inclAll = (-not $env:YAFFA_INCL) -or ($env:YAFFA_INCL.Trim() -eq '*')
+    if ($_inclAll)
     {
         _YaffaInfo "=> Will load all available functions and aliases! (No YAFFA_INCL variable found!)"
     }
@@ -738,9 +740,9 @@ function yaffa_main
     _YaffaInfo "   `$YAFFA_INCL = `"$YAFFA_INCL`""
     _YaffaInfo ""
 
-    if ($env:YAFFA_INCL)
+    if (-not $_inclAll)
     {
-        _YaffaInfo "YAFFA in 'incl.ps1'! YAFFA_INCL => $( $env:YAFFA_INCL ) (Loading wanted aliases!)"
+        _YaffaInfo "YAFFA in 'incl.ps1'! YAFFA_INCL =>$( $env:YAFFA_INCL ) (Loading wanted aliases!)"
         # The yaffa group (yaffa, yaffa-p, yaffa-k) is always loaded, so a user
         # can regenerate whichever groups YAFFA_INCL names; silently when there's none.
         $_module = Join-Path $_stuffDir 'alias_yaffa.psd1'
@@ -787,7 +789,7 @@ function yaffa_main
     }
     else
     {
-        _YaffaInfo "YAFFA in 'incl.ps1'! YAFFA_INCL NOT FOUND! Loading all available aliases!"
+        _YaffaInfo "YAFFA in 'incl.ps1'! YAFFA_INCL NOT FOUND (or '*')! Loading all available aliases!"
         foreach ($_module in (Get-ChildItem -Path $_stuffDir -Filter 'alias_*.psd1' -File -ErrorAction SilentlyContinue))
         {
             _YaffaInfo "YAFFA in 'incl.ps1' -Filter 'alias_*.psd1'! 1=> $( $_module.FullName )"
@@ -832,7 +834,7 @@ function yaffa_main
 
     _YaffaInfo (_YaffaText loaded @{ groups = $_groupsLoaded; functions = $_functionsLoaded; user = $_userLoaded })
 
-    Remove-Variable _funcDir, _stuffDir, _userDir, _propUserDefault, _group, _script, _module, _groupsLoaded, _functionsLoaded, _userLoaded -ErrorAction Ignore
+    Remove-Variable _funcDir, _stuffDir, _userDir, _propUserDefault, _inclAll, _group, _script, _module, _groupsLoaded, _functionsLoaded, _userLoaded -ErrorAction Ignore
 }
 
 . yaffa_main

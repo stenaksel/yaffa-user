@@ -1,9 +1,14 @@
 # shellcheck shell=bash
+#
+# YAFFA Bash functions
+# This file is not from the user folder!
+# Source:
 # YAFFA/config/bash/incl.sh — a library to source, not a script to run.
-# Configure in ~/.bashrc before sourcing this file:
+#
+# Configure the following in ~/.bashrc before sourcing this file:
 #
 #   export YAFFA_USER_FOLDER="$HOME/.yaffa-user"   # your user folder
-#   readonly YAFFA_INCL='git, kt, mvn, my'   # optional; omit to load all groups
+#   readonly YAFFA_INCL='git, kt, mvn, my'   # optional: tell YAFFA which groups to include; omit to load all groups
 #   source "$YAFFA_USER_FOLDER/gen/bash-stuff/func/incl.sh"
 
 # Private helpers get a leading underscore plus the prefix: "_Yaffa" #TODO ? "_YaffaFunc" / "_yfunc"
@@ -13,6 +18,16 @@
 # own top-level temporaries at the end (yaffa_main's are local). It is safe to
 # source again (e.g. after editing config) and prints nothing in a
 # non-interactive shell.
+
+function alert() {
+  printf -- ' 😡%b ' "$COL_ALERT"
+  printf -- " $@"
+  # reset color (with constant 'COL_') & add a newline
+  printf -- '%b\n' "$COL_"
+  return 0
+}
+
+alert 'Bash incl.sh 1'
 
 # Bash 4.2+ only ([[ -v ]], local -A): stop here in zsh, sh (bash in POSIX
 # mode rejects names like alias-match) or an older bash (e.g.
@@ -29,7 +44,8 @@ if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
   exit 1
 fi
 
-# @description Print a loading message to stdout — only in an interactive shell, so a non-interactive one (scp, rsync, 'bash -c', CI) gets no output from sourcing YAFFA
+# @description Print a loading message to stdout — only in an interactive shell,
+# so a non-interactive one (scp, rsync, 'bash -c', CI) gets no output from sourcing YAFFA
 # @param format string printf format
 # @param args string printf arguments
 function _YaffaInfo() {
@@ -98,6 +114,8 @@ function _YaffaFormat() {
   printf -v "$_yf_var" '%s' "$_yf_done$_yf_rest"
 }
 
+alert 'Bash incl.sh 2'
+
 # Output layout (SPEC.md §4), from generator.properties two folders up: in
 # gen/ next to the <shell>-stuff/ folders, or in config/ when sourced from
 # config/func/bash/ itself. One template per kind of line printed while an
@@ -109,6 +127,8 @@ _YAFFA_FMT_STEP="$(_YaffaProperty "$_prop_file" output.step '  <name> => <comman
 _YAFFA_FMT_MESSAGE="$(_YaffaProperty "$_prop_file" output.message '  [<level>] <message>')"
 # The order of output.description and output.step in the file is the order
 # they're shown (a key the file doesn't have comes last): 1 shows the steps first.
+alert 'Bash incl.sh 3'
+
 _YAFFA_STEPS_FIRST=0
 if [[ -f "$_prop_file" ]]; then
   while IFS= read -r _prop_line || [[ -n "$_prop_line" ]]; do
@@ -130,7 +150,7 @@ if [[ -f "$_prop_file" ]]; then
     _YaffaPropertyValue "_YAFFA_MESSAGES[${BASH_REMATCH[1]}]" "${BASH_REMATCH[2]}"
   done <"$_prop_file"
 fi
-# The user folder when YAFFA_USER_FOLDER isn't set (SPEC.md §3.1) — the
+# The user folder when YAFFA_USER_FOLDER isn't specified (SPEC.md §3.1) — the
 # generators' default too; yaffa_main expands a leading '~'.
 _prop_user_default="$(_YaffaProperty "$_prop_file" yaffa_user_folder.default '~/.yaffa-user')"
 
@@ -487,8 +507,10 @@ function alias-match() {
   grep "${grep_opts[@]}" -- "$pattern" <<<"$listing"
 }
 
-# @description Load YAFFA into this shell: the alias groups YAFFA_INCL names (every group when it's unset; the yaffa group always), the project's functions, then the user's own
+# @description Load YAFFA into this shell: the alias groups YAFFA_INCL names (every group when it's unset or '*'; the yaffa group always), the project's functions, then the user's own
 function yaffa_main() {
+  alert 'Bash incl.sh yaffa_main 1'
+
   # The files sourced below run inside this function: the functions and aliases
   # they define are global anyway, and these locals are gone when it returns.
   local _func_dir _stuff_dir _self _user_dir _groups _group _script _text
@@ -507,11 +529,14 @@ function yaffa_main() {
 
   # Abbreviate $HOME as '~'. The tilde must be escaped: an unescaped one is
   # tilde-expanded back into $HOME before the substitution, so nothing changes.
-  _YaffaInfo 'YAFFA included and initialized by "%s":\n' "${BASH_SOURCE[0]/#"$HOME"/\~}"
+  _YaffaInfo 'YAFFA was included and initialized by "%s":\n' "${BASH_SOURCE[0]/#"$HOME"/\~}"
   _YaffaInfo '\n  YAFFA_INCL = "%s"\n  YAFFA_USER_FOLDER = "%s"\n\t _stuff_dir = "%s"\n\n' \
     "$YAFFA_INCL" "${_user_dir/#"$HOME"/\~}" "${_stuff_dir/#"$HOME"/\~}"
+  alert 'Bash incl.sh yaffa_main 2'
+  printf 'Bash incl.sh yaffa_main 2\n'
 
-  if [[ -n "${YAFFA_INCL:-}" ]]; then
+  # Every alias group when YAFFA_INCL is unset, empty or '*'
+  if [[ -n "${YAFFA_INCL:-}" && "${YAFFA_INCL// /}" != '*' ]]; then
     _YaffaInfo '(YAFFA in "incl.sh"!) YAFFA_INCL => %s (Loading wanted aliases!)\n' "$YAFFA_INCL"
     # The yaffa group (yaffa, yaffa-p, yaffa-k) is always loaded, so a user
     # can regenerate whichever groups YAFFA_INCL names; silently when there's none.
@@ -534,7 +559,7 @@ function yaffa_main() {
       fi
     done
   else
-    _YaffaInfo '\nFound no YAFFA_INCL variable! Will load all available aliases! (YAFFA info from "incl.sh"!)\n'
+    _YaffaInfo '\nFound no YAFFA_INCL variable (or it is "*")! Will load all available aliases! (YAFFA info from "incl.sh"!)\n'
     for _script in "${_stuff_dir}"/alias_*.sh; do
       _YaffaInfo ' => %s\n' "${_script/#"$HOME"/\~}"
       if [[ -f "$_script" ]]; then
@@ -545,12 +570,16 @@ function yaffa_main() {
       fi
     done
   fi
+  alert 'Bash incl.sh yaffa_main 3'
+printf 'Bash incl.sh yaffa_main 3\n'
 
   for _script in "${_func_dir}"/*.sh; do
     [[ "$_script" == "$_self" || ! -f "$_script" ]] && continue
     source "$_script"
     ((++_functions_loaded))
   done
+  alert 'Bash incl.sh yaffa_main 4'
+  printf 'Bash incl.sh yaffa_main 4\n'
   # The user's own functions, straight from their user folder's config/func/bash/
   # (not generated), are sourced last, so a function they redefine wins over the
   # project's. No such folder loads nothing.
@@ -561,9 +590,11 @@ function yaffa_main() {
     source "$_script"
     ((++_user_loaded))
   done
+  alert 'Bash incl.sh yaffa_main 5'
 
   _YaffaText -v _text loaded groups "$_groups_loaded" functions "$_functions_loaded" user "$_user_loaded"
   _YaffaInfo '%s\n' "$_text"
+  alert 'Bash incl.sh yaffa_main 6'
 }
 
 yaffa_main

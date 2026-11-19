@@ -61,9 +61,9 @@ function _user_full_name
 .PARAMETER name
   Name to greet (defaults to the OS user's full name).
 #>
-function greet_person([string]$name = (_user_full_name))    # example function for alias "greet"
+function salute([string]$name = (_user_full_name))    # example function for alias "greet"
 {
-    Write-Output "Hello$( if ($name)
+    Write-Output "Hello, welcome$( if ($name)
     {
         ", $name"
     } )!"
@@ -229,7 +229,7 @@ function yaffa_p
         Write-Warning (_YaffaText no_yaffa_folder @{ dir = $folder; file = 'YAFFA-P/src/generator.py'; variable = $variable })
         return
     }
-    # YAFFA-P's own commands go through as they are; anything else is generate's.
+    # YAFFA-P's own commands go through as they are; anything else is generated.
     if (-not ($options.Count -and $options[0] -in 'generate', 'list', 'aliases', 'version'))
     {
         $options = @('generate') + $options
@@ -259,7 +259,7 @@ function yaffa_k
         Write-Warning (_YaffaText no_yaffa_folder @{ dir = $folder; file = 'YAFFA-K/gradlew.bat'; variable = $variable })
         return
     }
-    # YAFFA-K's own commands go through as they are; anything else is generate's.
+    # YAFFA-K's own commands go through as they are; anything else is generated.
     $command = if ($options.Count -and $options[0] -in 'include-docs', 'import-omz') { '' } else { 'generate ' }
     # When YAFFA-K itself fails (e.g. include-docs --check), it has said why:
     # Gradle's "FAILURE: Build failed" block after that is left out of stderr.
