@@ -367,15 +367,15 @@ function alias-match
                     return
                 }
                 $group = [string]$argv[$i + 1]
-                # A group is a module (alias_<group>.psm1, YAFFA-K) or a plain
+                # A group is a module (YAFFA.alias_<group>.psm1, YAFFA-K) or a plain
                 # script (alias_<group>.ps1, YAFFA-P) — SPEC.md §3.6.
-                $groupFile = @("alias_$group.psm1", "alias_$group.ps1") |
+                $groupFile = @("YAFFA.alias_$group.psm1", "alias_$group.ps1") |
                         ForEach-Object { Join-Path $ps1Stuff $_ } |
                         Where-Object { Test-Path -LiteralPath $_ -PathType Leaf } |
                         Select-Object -First 1
                 if (-not $groupFile)
                 {
-                    Write-Host "  [error] ${funcName}: no YAFFA group '$group' (no alias_$group.psm1 or alias_$group.ps1) -> exiting" -ForegroundColor Red
+                    Write-Host "  [error] ${funcName}: no YAFFA group '$group' (no YAFFA.alias_$group.psm1 or alias_$group.ps1) -> exiting" -ForegroundColor Red
                     return
                 }
                 $groupFiles += $groupFile
@@ -678,8 +678,8 @@ function yaffa_main
 {
     # Set location of your own yaffa customization folder
     if (-not $env:YAFFA_USER_FOLDER) {
-        _YaffaInfo "YAFFA_USER_FOLDER environment variable was not configured!"
-        _YaffaInfo "YAFFA_USER_FOLDER will use default value = $_propUserDefault!"
+        _YaffaInfo "YAFFA_USER_FOLDER environment variable was not configured ..."
+        _YaffaInfo "                  (will use default value: "$_propUserDefault")!"
         # A leading '~' is the home folder (SPEC.md §3.1).
         $env:YAFFA_USER_FOLDER = if ($_propUserDefault -match '^~([/\\]|$)')
         {
@@ -710,7 +710,7 @@ function yaffa_main
     {
         $_propUserDefault
     }
-    _YaffaInfo "YAFFA _userDir:: $_userDir"
+    _YaffaInfo "YAFFA _userDir: $_userDir"
 
     # "name => cmd" steps of an alias chain not printed yet (see _YaffaCall)
     $global:_YaffaSteps = @()
@@ -719,7 +719,7 @@ function yaffa_main
     $_functionsLoaded = 0
     $_userLoaded = 0
 
-    _YaffaInfo "YAFFA are used for adding useful functions and aliases to this shell."
+    _YaffaInfo "YAFFA are used for adding useful functions and aliases to this shell.(30.nov)"
     _YaffaInfo "YAFFA are included and initialized by `"$PSCommandPath`":"
     _YaffaInfo ""
     # Every alias group when YAFFA_INCL is unset, empty or '*'
@@ -731,13 +731,13 @@ function yaffa_main
     else
     {
         _YaffaInfo "Found YAFFA_INCL = `"$( $env:YAFFA_INCL )`""
-        _YaffaInfo "=> Content specifies which functions and aliases to load!"
+        _YaffaInfo "=> Content specifies which functions and aliases to load! (30.nov)"
     }
-    _YaffaInfo "   _stuffDir = `"$_stuffDir`""
-    _YaffaInfo "   _funcDir = `"$_funcDir`""
-    _YaffaInfo "   _userDir = `"$_userDir`""
-    _YaffaInfo "   `$PROFILE = `"$PROFILE`""
-    _YaffaInfo "   `$YAFFA_INCL = `"$YAFFA_INCL`""
+    _YaffaInfo "   _stuffDir _   = `"$_stuffDir`""
+    _YaffaInfo "   _funcDirz  _  = `"$_funcDir`""
+    _YaffaInfo "   _userDir  -   = `"$_userDir`""
+    _YaffaInfo "   `$PROFILE     = `"$PROFILE`""
+    _YaffaInfo "   `$YAFFA_INCL  = `"$YAFFA_INCL`""
     _YaffaInfo ""
 
     if (-not $_inclAll)
@@ -745,7 +745,7 @@ function yaffa_main
         _YaffaInfo "YAFFA in 'incl.ps1'! YAFFA_INCL =>$( $env:YAFFA_INCL ) (Loading wanted aliases!)"
         # The yaffa group (yaffa, yaffa-p, yaffa-k) is always loaded, so a user
         # can regenerate whichever groups YAFFA_INCL names; silently when there's none.
-        $_module = Join-Path $_stuffDir 'alias_yaffa.psd1'
+        $_module = Join-Path $_stuffDir 'YAFFA.alias_yaffa.psd1'
         $_script = Join-Path $_stuffDir 'alias_yaffa.ps1'
         if (Test-Path -LiteralPath $_module)
         {
@@ -764,11 +764,11 @@ function yaffa_main
             {
                 continue
             }
-            # A group is a module (alias_<group>.psd1, YAFFA-K) or a plain script
+            # A group is a module (YAFFA.alias_<group>.psd1, YAFFA-K) or a plain script
             # (alias_<group>.ps1, YAFFA-P) — SPEC.md §3.6. -DisableNameChecking:
             # wrapper names like _alias_func_yaffa-k aren't Verb-Noun, so
             # Import-Module would warn about each module on every shell start.
-            $_module = Join-Path $_stuffDir "alias_$_group.psd1"
+            $_module = Join-Path $_stuffDir "YAFFA.alias_$_group.psd1"
             $_script = Join-Path $_stuffDir "alias_$_group.ps1"
             _YaffaInfo "YAFFA in 'incl.ps1'! 0=> $_module / $_script"
             if (Test-Path -LiteralPath $_module)
@@ -790,9 +790,9 @@ function yaffa_main
     else
     {
         _YaffaInfo "YAFFA in 'incl.ps1'! YAFFA_INCL NOT FOUND (or '*')! Loading all available aliases!"
-        foreach ($_module in (Get-ChildItem -Path $_stuffDir -Filter 'alias_*.psd1' -File -ErrorAction SilentlyContinue))
+        foreach ($_module in (Get-ChildItem -Path $_stuffDir -Filter 'YAFFA.alias_*.psd1' -File -ErrorAction SilentlyContinue))
         {
-            _YaffaInfo "YAFFA in 'incl.ps1' -Filter 'alias_*.psd1'! 1=> $( $_module.FullName )"
+            _YaffaInfo "YAFFA in 'incl.ps1' -Filter 'YAFFA.alias_*.psd1'! 1=> $( $_module.FullName )"
             Import-Module $_module.FullName -Global -Force -DisableNameChecking
             $_groupsLoaded++
         }

@@ -31,9 +31,9 @@ function _alias_func_hist {
 }
 Set-Alias -Name 'hist' -Value _alias_func_hist -Option AllScope -Force -Scope Global
 
-# Clear command history (current session and saved history file) — irreversible
+# Clear command history (current session and saved history file) - irreversible
 function _alias_func_rm_hist {
-    _YaffaCall 'rm_hist' 'Clear-History; Clear-Content (Get-PSReadlineOption).HistorySavePath' 'Clear command history (current session and saved history file) — irreversible' @args
+    _YaffaCall 'rm_hist' 'Clear-History; Clear-Content (Get-PSReadlineOption).HistorySavePath' 'Clear command history (current session and saved history file) - irreversible' @args
 }
 Set-Alias -Name 'rm_hist' -Value _alias_func_rm_hist -Option AllScope -Force -Scope Global
 Set-Alias -Name 'hist-c' -Value _alias_func_rm_hist -Option AllScope -Force -Scope Global

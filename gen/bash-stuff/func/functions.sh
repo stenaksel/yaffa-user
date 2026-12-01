@@ -36,7 +36,7 @@ function salute() { # example function for alias "greet"
   (($#)) || set -- "$(_user_full_name)"
   joined="$(printf '%s, ' "$@")"
   joined="${joined%, }"
-  echo "Hello, welcome${joined:+, $joined}!"
+  echo "Hello, ${joined:+, $joined} welcome to YAFFA!"
 }
 
 # @description Detect the Kotlin version configured by the Gradle or Maven project in a directory
@@ -189,5 +189,5 @@ function include_docs() {
     _YaffaText no_gradle_wrapper wrapper YAFFA-K/gradlew >&2
     return 1
   fi
-  ./YAFFA-K/gradlew -p YAFFA-K -q run --args="include-docs $*"
+  ./YAFFA-K/gradlew -p YAFFA-K -q --console=plain run --args="include-docs $*"
 }

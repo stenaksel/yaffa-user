@@ -38,7 +38,7 @@ Set-Alias -Name 'req_gradlew' -Value _alias_func_req_gradlew -Option AllScope -F
 function _alias_func_yaffa {
     if (-not (_YaffaHelpAsked @args) -and -not (_YaffaReq 'env' 'YAFFA_USER_FOLDER' 'The YAFFA environment variable YAFFA_USER_FOLDER must be specified (see documentation)!' '' '' 'abort')) { return }
     if (-not (_YaffaHelpAsked @args) -and -not (_YaffaReq 'env' 'YAFFA_HOME_FOLDER' 'The YAFFA environment variable YAFFA_HOME_FOLDER must be specified (see documentation)!' '' '' 'abort')) { return }
-    if (-not (_YaffaHelpAsked @args) -and -not (_YaffaReq 'env' 'YAFFA_HOME_FOLDER_' 'Requires YAFFA environment variable YAFFA_HOME_FOLDER. Set it to the YAFFA source folder (see documentation)!' '' '' 'abort')) { return }
+    if (-not (_YaffaHelpAsked @args) -and -not (_YaffaReq 'env' 'YAFFA_HOME_FOLDER' 'Requires YAFFA environment variable YAFFA_HOME_FOLDER. Set it to the YAFFA source folder (see documentation)!' '' '' 'abort')) { return }
     _YaffaCall 'yaffa' 'yaffa-k' 'Regenerate with YAFFA (Kotlin implementation) your shell files in <user folder>/gen,
 using your configuration (in the shell startup file),
 (For help use: ''yaffa --help'')
@@ -62,13 +62,14 @@ using your configuration (in the shell startup file),
 Set-Alias -Name 'yaffa-p' -Value _alias_func_yaffa-p -Option AllScope -Force -Scope Global
 
 # Regenerate YAFFA (with Kotlin) - from any folder, regenerate your shell files (in <user folder>/gen)
-# from the project's config/ and your <user folder>/config folders (For help use: 'yaffa --help')
+# from configuration in "config" folders in the YAFFA project and your <user folder> (For help use: 'yaffa --help')
 function _alias_func_yaffa-k {
     if (-not (_YaffaHelpAsked @args) -and -not (_YaffaReq 'env' 'YAFFA_USER_FOLDER' 'The YAFFA environment variable YAFFA_USER_FOLDER must be specified (see documentation)!' '' '' 'abort')) { return }
     if (-not (_YaffaHelpAsked @args) -and -not (_YaffaReq 'env' 'YAFFA_HOME_FOLDER' 'The YAFFA environment variable YAFFA_HOME_FOLDER must be specified (see documentation)!' '' '' 'abort')) { return }
+    if (-not (_YaffaHelpAsked @args) -and -not (_YaffaReq 'env' 'YAFFA_USER_FOLDER' 'Requires YAFFA environment variable YAFFA_USER_FOLDER. Set it to your wanted YAFFA user folder (see documentation)!' '' '' 'abort')) { return }
     if (-not (_YaffaHelpAsked @args) -and -not (_YaffaReq 'env' 'YAFFA_HOME_FOLDER' 'Requires YAFFA environment variable YAFFA_HOME_FOLDER. Set it to the YAFFA source folder (see documentation)!' '' '' 'abort')) { return }
     _YaffaCall 'yaffa-k' 'yaffa_k YAFFA_HOME_FOLDER' 'Regenerate YAFFA (with Kotlin) - from any folder, regenerate your shell files (in <user folder>/gen)
-from the project''s config/ and your <user folder>/config folders (For help use: ''yaffa --help'')
+from configuration in "config" folders in the YAFFA project and your <user folder> (For help use: ''yaffa --help'')
 ' @args
 }
 Set-Alias -Name 'yaffa-k' -Value _alias_func_yaffa-k -Option AllScope -Force -Scope Global

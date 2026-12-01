@@ -52,8 +52,8 @@ Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 | `c` | `clear` | Clear the terminal screen |
 | `env_` | `Get-ChildItem Env: \| Sort-Object Name` | Display environment variables as a sorted table |
 | `hist` | `histfind` | Display command history |
-| `rm_hist` | `Clear-History; Clear-Content (Get-PSReadlineOption…` | Clear command history (current session and saved history file) — irreversible |
-| `hist-c` | `Clear-History; Clear-Content (Get-PSReadlineOption…` | Clear command history (current session and saved history file) — irreversible |
+| `rm_hist` | `Clear-History; Clear-Content (Get-PSReadlineOption…` | Clear command history (current session and saved history file) - irreversible |
+| `hist-c` | `Clear-History; Clear-Content (Get-PSReadlineOption…` | Clear command history (current session and saved history file) - irreversible |
 | `ll` | `Get-ChildItem -Force` | Long listing including hidden files |
 | `shell_` | `(Get-Process -Id $PID).MainModule.FileVersionInfo.…` | Display shell version information |
 
@@ -201,6 +201,8 @@ Some example aliases, just to show how declaring aliases can be done!
 | `glast` | `git log -1 HEAD` | Show the most recent commit |
 | `gundo` | `git reset --soft HEAD~1` | Undo the last commit but keep the changes staged |
 | `gclean` | `git clean -fd` | Remove untracked files and directories — irreversible |
+| `a4g` | `` | Show all git related aliases |
+| `a4g-` | `` | Hide all git related aliases |
 
 ### Git aliases (Oh My Zsh) (`alias_git_omz`)
 
@@ -617,7 +619,7 @@ Some example aliases, just to show how declaring aliases can be done!
 |  |  | using your configuration (in the shell startup file), |
 |  |  | (For help use: 'yaffa --help') |
 | `yaffa-k` | `yaffa_k YAFFA_HOME_FOLDER` | Regenerate YAFFA (with Kotlin) - from any folder, regenerate your shell files (in <user folder>/gen) |
-|  |  | from the project's config/ and your <user folder>/config folders (For help use: 'yaffa --help') |
+|  |  | from configuration in "config" folders in the YAFFA project and your <user folder> (For help use: 'yaffa --help') |
 
 ### YAFFA - examples (`alias_yaffa_example`)
 
@@ -630,8 +632,6 @@ Some example aliases, just to show how declaring aliases can be done!
 
 | Alias | Command | Description |
 |---|---|---|
-| `a4g` | `` | Show all git related aliases (pretty) |
-| `a4g-` | `` | Show all NONE git related aliases (pretty) |
 | `gconf` | `` | Show repository or global options |
 | `mdu` | `mvn versions:display-dependency-updates` | Maven Display Dependency Updates (the same as mcu-d) |
 | `mvddu` | `mvn versions:display-dependency-updates` | Maven Display Dependency Updates (the same as mcu-d) |

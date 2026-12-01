@@ -45,7 +45,7 @@ _alias_func_yaffa() {
   local _yaffa_func_caller="$1"; shift
   _YaffaHelpAsked "$@" || _YaffaReq env "YAFFA_USER_FOLDER" "The YAFFA environment variable YAFFA_USER_FOLDER must be specified (see documentation)!" "" "" abort || return 1
   _YaffaHelpAsked "$@" || _YaffaReq env "YAFFA_HOME_FOLDER" "The YAFFA environment variable YAFFA_HOME_FOLDER must be specified (see documentation)!" "" "" abort || return 1
-  _YaffaHelpAsked "$@" || _YaffaReq env "YAFFA_HOME_FOLDER_" "Requires YAFFA environment variable YAFFA_HOME_FOLDER. Set it to the YAFFA source folder (see documentation)!" "" "" abort || return 1
+  _YaffaHelpAsked "$@" || _YaffaReq env "YAFFA_HOME_FOLDER" "Requires YAFFA environment variable YAFFA_HOME_FOLDER. Set it to the YAFFA source folder (see documentation)!" "" "" abort || return 1
   _YaffaCall "$_yaffa_func_caller" 'yaffa-k' 'Regenerate with YAFFA (Kotlin implementation) your shell files in <user folder>/gen,
 using your configuration (in the shell startup file),
 (For help use: '\''yaffa --help'\'')
@@ -70,14 +70,15 @@ using your configuration (in the shell startup file),
 alias yaffa-p='_alias_func_yaffa-p yaffa-p'
 
 # Regenerate YAFFA (with Kotlin) - from any folder, regenerate your shell files (in <user folder>/gen)
-# from the project's config/ and your <user folder>/config folders (For help use: 'yaffa --help')
+# from configuration in "config" folders in the YAFFA project and your <user folder> (For help use: 'yaffa --help')
 _alias_func_yaffa-k() {
   local _yaffa_func_caller="$1"; shift
   _YaffaHelpAsked "$@" || _YaffaReq env "YAFFA_USER_FOLDER" "The YAFFA environment variable YAFFA_USER_FOLDER must be specified (see documentation)!" "" "" abort || return 1
   _YaffaHelpAsked "$@" || _YaffaReq env "YAFFA_HOME_FOLDER" "The YAFFA environment variable YAFFA_HOME_FOLDER must be specified (see documentation)!" "" "" abort || return 1
+  _YaffaHelpAsked "$@" || _YaffaReq env "YAFFA_USER_FOLDER" "Requires YAFFA environment variable YAFFA_USER_FOLDER. Set it to your wanted YAFFA user folder (see documentation)!" "" "" abort || return 1
   _YaffaHelpAsked "$@" || _YaffaReq env "YAFFA_HOME_FOLDER" "Requires YAFFA environment variable YAFFA_HOME_FOLDER. Set it to the YAFFA source folder (see documentation)!" "" "" abort || return 1
   _YaffaCall "$_yaffa_func_caller" 'yaffa_k YAFFA_HOME_FOLDER' 'Regenerate YAFFA (with Kotlin) - from any folder, regenerate your shell files (in <user folder>/gen)
-from the project'\''s config/ and your <user folder>/config folders (For help use: '\''yaffa --help'\'')
+from configuration in "config" folders in the YAFFA project and your <user folder> (For help use: '\''yaffa --help'\'')
 ' "$@"
 }
 alias yaffa-k='_alias_func_yaffa-k yaffa-k'

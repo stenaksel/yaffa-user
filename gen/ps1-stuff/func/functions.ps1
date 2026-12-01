@@ -336,7 +336,7 @@ function include_docs
         Write-Warning (_YaffaText no_gradle_wrapper @{ wrapper = 'YAFFA-K\gradlew.bat' })
         return
     }
-    & .\YAFFA-K\gradlew.bat -p YAFFA-K -q run "--args=include-docs $args"
+    & .\YAFFA-K\gradlew.bat -p YAFFA-K -q --console=plain run "--args=include-docs $args"
 }
 
 <#

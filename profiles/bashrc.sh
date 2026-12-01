@@ -1019,8 +1019,8 @@ function include_yaffa() {
   local yaffaImportFile="$yaffa_user_folder/gen/bash-stuff/func/incl.sh"
   _alert 'Bash HERE 2'
 
-#  readonly YAFFA_INCL='default, yaffa, yaffa-dev'
-  readonly YAFFA_INCL='demo'
+  readonly YAFFA_INCL='default, yaffa, yaffa-dev'
+#  readonly YAFFA_INCL='demo'
   #readonly YAFFA_INCL='default, git, kt, mvn, my, yaffa'   # optional; omit to load all groups
   #readonly BASH_STUFF_SHOW_ALIASES='kt, my' # <- Configure the aliases to show on startup
   _alert 'Bash HERE 3'
@@ -1064,6 +1064,7 @@ function shell_startup() {
   #  printf ' Line 4) NO ALERT background color!\n'
 
   dbg_printf "(_) ${FUNCNAME[0]} was called from the file ${BASH_SOURCE[0]} at line number ${LINENO[0]}\n" >&2
+  eval "$(zoxide init bash)"
   return
   is_bash_stuff_settings_OK \
     || _alert "Returning from $(get_caller_info)" \

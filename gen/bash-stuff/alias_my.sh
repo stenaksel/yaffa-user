@@ -9,12 +9,6 @@ _alias_func_req_git() {
 }
 alias req_git='_alias_func_req_git req_git'
 
-# Show all git related aliases (pretty)
-alias a4g="_YaffaCall a4g 'alias-match git | _show_pretty' 'Show all git related aliases (pretty)'"
-
-# Show all NONE git related aliases (pretty)
-alias a4g-="_YaffaCall a4g- 'alias-match - git | _show_pretty' 'Show all NONE git related aliases (pretty)'"
-
 # Show repository or global options
 alias gconf="_YaffaCall gconf 'git config --list --show-origin' 'Show repository or global options'"
 

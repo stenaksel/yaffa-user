@@ -17,9 +17,9 @@ alias env_='_YaffaCall env_ '\''while IFS="=" read -r key value; do printf "%-40
 # Display command history
 alias hist="_YaffaCall hist 'history' 'Display command history'"
 
-# Clear command history (current session and saved history file) — irreversible
-alias rm_hist="_YaffaCall rm_hist 'history -c && history -w' 'Clear command history (current session and saved history file) — irreversible'"
-alias hist-c="_YaffaCall hist-c 'history -c && history -w' 'Clear command history (current session and saved history file) — irreversible'"
+# Clear command history (current session and saved history file) - irreversible
+alias rm_hist="_YaffaCall rm_hist 'history -c && history -w' 'Clear command history (current session and saved history file) - irreversible'"
+alias hist-c="_YaffaCall hist-c 'history -c && history -w' 'Clear command history (current session and saved history file) - irreversible'"
 
 # Long listing including hidden files
 alias ll="_YaffaCall ll 'ls -la --color=auto' 'Long listing including hidden files'"

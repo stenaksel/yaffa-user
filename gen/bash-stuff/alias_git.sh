@@ -59,3 +59,9 @@ alias gundo="_YaffaCall gundo 'git reset --soft HEAD~1' 'Undo the last commit bu
 
 # Remove untracked files and directories — irreversible
 alias gclean="_YaffaCall gclean 'git clean -fd' 'Remove untracked files and directories — irreversible'"
+
+# Show all git related aliases
+alias a4g="_YaffaCall a4g 'alias-match git | _show_pretty' 'Show all git related aliases'"
+
+# Hide all git related aliases
+alias a4g-="_YaffaCall a4g- 'alias-match - git | _show_pretty' 'Hide all git related aliases'"
