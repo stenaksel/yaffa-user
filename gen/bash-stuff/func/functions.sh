@@ -191,3 +191,35 @@ function include_docs() {
   fi
   ./YAFFA-K/gradlew -p YAFFA-K -q --console=plain run --args="include-docs $*"
 }
+
+# @description Rebuild pre-commit and YAFFA-P/.venv on the newest installed Python (C:/Python3* on Windows, else python3), after a Python upgrade removed the one they were built on; from any folder
+# @param variable string The name of the environment variable holding the YAFFA source folder (e.g. YAFFA_HOME_FOLDER)
+
+function py_rebuild() {
+  # A virtual environment stays tied to the Python it was built on, and Chocolatey
+  # installs each minor version in its own C:\Python3<minor>, removing the old one.
+  local variable="$1"
+  local folder="${!variable}"
+  if [[ ! -f "$folder/YAFFA-P/requirements-dev.txt" ]]; then
+    _YaffaText no_yaffa_folder dir "$folder" file YAFFA-P/requirements-dev.txt variable "$variable" >&2
+    return 1
+  fi
+  # The newest C:\Python3<minor> (sort -V puts Python315 after Python39), else python3
+  local python
+  python=$(compgen -G '/c/Python3*/python.exe' | sort -V | tail -n 1)
+  [[ -n $python ]] || python=$(command -v python3)
+  if [[ -z $python ]]; then
+    _YaffaText no_python where "C:/Python3*/python.exe, python3" >&2
+    return 1
+  fi
+  _YaffaText py_rebuild python "$python"
+  # uv can't reinstall a tool whose Python is gone: uninstall it first
+  uv tool uninstall pre-commit >/dev/null 2>&1
+  uv tool install --python "$python" pre-commit || return
+  # The hook environments were built on the old Python too
+  pre-commit clean && (cd "$folder" && pre-commit install-hooks) || return
+  "$python" -m venv --clear "$folder/YAFFA-P/.venv" || return
+  local venv_python="$folder/YAFFA-P/.venv/Scripts/python.exe"
+  [[ -f $venv_python ]] || venv_python="$folder/YAFFA-P/.venv/bin/python"
+  "$venv_python" -m pip install -q -r "$folder/YAFFA-P/requirements-dev.txt"
+}

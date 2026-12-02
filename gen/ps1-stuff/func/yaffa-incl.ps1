@@ -5,6 +5,31 @@
 #   . "$env:YAFFA_USER_FOLDER/gen/ps1-stuff/func/incl.ps1"
 
 <#
+.SYNOPSIS
+  Print an alert message: ' <angry emoji><COL_ALERT> <message><COL_>' + newline.
+.DESCRIPTION
+  Same as alert in yaffa-incl.sh. Takes a printf-style format: %s/%d/%b are
+  replaced in order by the following args, \t and \n are expanded.
+.PARAMETER Format
+  The message, with %s/%d/%b placeholders for the following args.
+.PARAMETER Arguments
+  The values for the placeholders, in order; a missing one is replaced by ''.
+.EXAMPLE
+  alert 'Could not find %s in %s!' $file $folder
+#>
+function alert {
+    param([string]$Format = '', [Parameter(ValueFromRemainingArguments)][object[]]$Arguments)
+    $next = @{ i = 0 } # hashtable, so the callback below can advance the counter
+    $msg = [regex]::Replace($Format, '%[sdb]', [System.Text.RegularExpressions.MatchEvaluator] {
+        param($m)
+        if ($next.i -lt $Arguments.Count) { "$($Arguments[$next.i++])" } else { '' }
+    })
+    $msg = $msg.Replace('\t', "`t").Replace('\n', "`n")
+    $emoji = [char]::ConvertFromUtf32(0x1F621) # angry face (kept as code point: this file must stay ASCII-only)
+    Write-Host " $emoji$COL_ALERT $msg$COL_"
+}
+
+<#
   .SYNOPSIS
     Shorten a path for display by replacing a leading $HOME with '~'.
   #>
@@ -33,7 +58,7 @@ function Format-HomePath
 .SYNOPSIS
   Run PowerShell source text, forwarding any extra arguments (re-quoted) as text.
 .DESCRIPTION
-  $Cmd is source (e.g. "Get-ChildItem -Force"), not a command name —
+  $Cmd is source (e.g. "Get-ChildItem -Force"), not a command name --
   Invoke-Expression re-parses it, with any forwarded $args re-quoted and
   appended as text, mirroring bash's `eval "$cmd" "$@"` (PowerShell has no
   direct equivalent: `& [scriptblock]::Create($Cmd) @args` does NOT splice
@@ -54,11 +79,11 @@ function _YaffaInvoke
     {
         $Cmd
     }
-    # CommandNotFoundException is PowerShell's dedicated "not found" error —
+    # CommandNotFoundException is PowerShell's dedicated "not found" error --
     # distinct from a command that ran and merely failed on its own. This is
     # a safety net for aliases with no explicit `requires:` guard for cmd
     # (e.g. a typo, or a function that isn't actually
-    # dot-sourced) — not a replacement for `requires:`, which still catches
+    # dot-sourced) -- not a replacement for `requires:`, which still catches
     # this before ever attempting the call.
     try
     {
@@ -368,7 +393,7 @@ function alias-match
                 }
                 $group = [string]$argv[$i + 1]
                 # A group is a module (YAFFA.alias_<group>.psm1, YAFFA-K) or a plain
-                # script (alias_<group>.ps1, YAFFA-P) — SPEC.md §3.6.
+                # script (alias_<group>.ps1, YAFFA-P) -- SPEC.md 3.6.
                 $groupFile = @("YAFFA.alias_$group.psm1", "alias_$group.ps1") |
                         ForEach-Object { Join-Path $ps1Stuff $_ } |
                         Where-Object { Test-Path -LiteralPath $_ -PathType Leaf } |
@@ -406,7 +431,7 @@ function alias-match
     $aliases = Get-Alias | Sort-Object Name
     if ($yaffaOnly)
     {
-        # Every YAFFA alias calls its _alias_func_<name> wrapper (SPEC.md §3.3).
+        # Every YAFFA alias calls its _alias_func_<name> wrapper (SPEC.md 3.3).
         $aliases = $aliases | Where-Object { $_.Definition -like '_alias_func_*' }
     }
     if ($groupFiles)
@@ -593,7 +618,7 @@ function _YaffaMessage
     _YaffaWrite $global:_YaffaFormat.message @{ level = $Level; message = $Message } -Color $color
 }
 
-# Output layout (SPEC.md §4), from generator.properties two folders up: in
+# Output layout (SPEC.md 4), from generator.properties two folders up: in
 # gen\ next to the <shell>-stuff\ folders, or in config\ when dot-sourced from
 # config\func\ps1\ itself. One template per kind of line printed while an
 # alias runs (_YaffaCall, _YaffaReq); a missing key keeps the default layout.
@@ -627,7 +652,7 @@ if (Test-Path -LiteralPath $_propFile -PathType Leaf)
     }
     Remove-Variable _propLine, _propKey -ErrorAction Ignore
 }
-# The functions' messages (SPEC.md §4): every message.<key> of
+# The functions' messages (SPEC.md 4): every message.<key> of
 # generator.properties, read once here and returned by _YaffaText.
 $global:_YaffaMessages = @{ }
 if (Test-Path -LiteralPath $_propFile -PathType Leaf)
@@ -641,18 +666,18 @@ if (Test-Path -LiteralPath $_propFile -PathType Leaf)
     }
     Remove-Variable _propLine -ErrorAction Ignore
 }
-# The user folder when YAFFA_USER_FOLDER isn't specified (SPEC.md §3.1) — the
+# The user folder when YAFFA_USER_FOLDER isn't specified (SPEC.md 3.1) -- the
 # generators' default too; yaffa_main expands a leading '~'.
 $_propUserDefault = _YaffaProperty $_propFile 'yaffa_user_folder.default' '~/.yaffa-user'
 Remove-Variable _propFile
 
 <#
   .SYNOPSIS
-    Print a loading message — only in an interactive session, so a
+    Print a loading message -- only in an interactive session, so a
     non-interactive one (-NonInteractive, -Command, -File, CI) gets no output
     from dot-sourcing YAFFA. Warnings are still shown everywhere. -Command or
     -File with -NoExit is interactive: it's how terminals (IDEs, VS Code)
-    start PowerShell. Only the switches up to -Command/-File count — what
+    start PowerShell. Only the switches up to -Command/-File count -- what
     follows is the command or the script and its arguments.
   #>
 function _YaffaInfo
@@ -676,11 +701,12 @@ function _YaffaInfo
 
 function yaffa_main
 {
+    alert 'function yaffa_main' #TODO remove
     # Set location of your own yaffa customization folder
     if (-not $env:YAFFA_USER_FOLDER) {
         _YaffaInfo "YAFFA_USER_FOLDER environment variable was not configured ..."
         _YaffaInfo "                  (will use default value: "$_propUserDefault")!"
-        # A leading '~' is the home folder (SPEC.md §3.1).
+        # A leading '~' is the home folder (SPEC.md 3.1).
         $env:YAFFA_USER_FOLDER = if ($_propUserDefault -match '^~([/\\]|$)')
         {
             $HOME + $_propUserDefault.Substring(1)
@@ -696,7 +722,7 @@ function yaffa_main
     # The generated folder (ps1-stuff\) this func\ is in
     $_stuffDir = Split-Path -Parent $_funcDir
     # The user folder whose config/func/ps1/ functions are dot-sourced last (below):
-    # YAFFA_USER_FOLDER, else yaffa_user_folder.default (read above) — the same
+    # YAFFA_USER_FOLDER, else yaffa_user_folder.default (read above) -- the same
     # default as the generators. A leading '~' is the home folder.
     $_userDir = if ($env:YAFFA_USER_FOLDER)
     {
@@ -719,7 +745,7 @@ function yaffa_main
     $_functionsLoaded = 0
     $_userLoaded = 0
 
-    _YaffaInfo "YAFFA are used for adding useful functions and aliases to this shell.(30.nov)"
+    _YaffaInfo "YAFFA are used for adding useful functions and aliases to this shell.(1.des.)"
     _YaffaInfo "YAFFA are included and initialized by `"$PSCommandPath`":"
     _YaffaInfo ""
     # Every alias group when YAFFA_INCL is unset, empty or '*'
@@ -731,13 +757,17 @@ function yaffa_main
     else
     {
         _YaffaInfo "Found YAFFA_INCL = `"$( $env:YAFFA_INCL )`""
-        _YaffaInfo "=> Content specifies which functions and aliases to load! (30.nov)"
+        _YaffaInfo "=> Content specifies which functions and aliases to load! (1.des.)"
     }
-    _YaffaInfo "   _stuffDir _   = `"$_stuffDir`""
-    _YaffaInfo "   _funcDirz  _  = `"$_funcDir`""
-    _YaffaInfo "   _userDir  -   = `"$_userDir`""
-    _YaffaInfo "   `$PROFILE     = `"$PROFILE`""
-    _YaffaInfo "   `$YAFFA_INCL  = `"$YAFFA_INCL`""
+#   _YaffaInfo "   stuffDir    = `"$_stuffDir`""
+    _YaffaInfo "   stuffDir    = $_stuffDir"
+#   _YaffaInfo "   funcDirz    = `"$_funcDir`""
+    _YaffaInfo "   funcDirz    = $_funcDir"
+#   _YaffaInfo "   userDir     = `"$_userDir`""
+    _YaffaInfo "   userDir     = $_userDir"
+#   _YaffaInfo "   `$PROFILE    = `"$PROFILE`""
+    _YaffaInfo "   `$PROFILE    = $PROFILE"
+    _YaffaInfo "   `$YAFFA_INCL = `"$env:YAFFA_INCL`""
     _YaffaInfo ""
 
     if (-not $_inclAll)
@@ -765,7 +795,7 @@ function yaffa_main
                 continue
             }
             # A group is a module (YAFFA.alias_<group>.psd1, YAFFA-K) or a plain script
-            # (alias_<group>.ps1, YAFFA-P) — SPEC.md §3.6. -DisableNameChecking:
+            # (alias_<group>.ps1, YAFFA-P) -- SPEC.md 3.6. -DisableNameChecking:
             # wrapper names like _alias_func_yaffa-k aren't Verb-Noun, so
             # Import-Module would warn about each module on every shell start.
             $_module = Join-Path $_stuffDir "YAFFA.alias_$_group.psd1"

@@ -82,20 +82,6 @@ aliases:
       else: No Maven, Gradle or pytest project found here — run 'bdd' from a project root
     description: Run the BDD (feature file) tests — Maven (BDD profile), Gradle (Cucumber runner) or pytest-bdd project
 
-  - name: tdd
-    command:
-      case:
-        - file: pom.xml
-          use: mvn clean test
-        - file: gradlew
-          use: ./gradlew jvmTest
-        - file: pytest.ini
-          use: python -m pytest tests
-        - file: requirements-dev.txt
-          use: python -m pytest tests
-      else: No Maven, Gradle or pytest project found here — run 'tdd' from a project root
-    description: Run the unit (TDD) tests — Maven, Gradle or pytest project
-
   - name: dot
     command: git --git-dir=$HOME/.dotfiles --work-tree=$HOME
     description: "Git .dotfile actions"

@@ -25,6 +25,12 @@ function _alias_func_req_gradlew {
 }
 Set-Alias -Name 'req_gradlew' -Value _alias_func_req_gradlew -Option AllScope -Force -Scope Global
 
+# Check that uv is on PATH
+function _alias_func_req_uv {
+    if (-not (_YaffaHelpAsked @args) -and -not (_YaffaReq 'cmd' 'uv' 'uv not on PATH — install uv first (e.g. ''winget install astral-sh.uv'')' '' '' 'abort')) { return }
+}
+Set-Alias -Name 'req_uv' -Value _alias_func_req_uv -Option AllScope -Force -Scope Global
+
 # Import Oh My Zsh plugins (with Kotlin) - from any folder, draft <user folder>/temp/import/omz/alias_<plugin>_omz.yaml
 # for the plugins given, else for every plugin with a config/alias_<plugin>_omz.yaml. Review the drafts, then copy them to
 # <user folder>/config/imported/omz/ yourself, or add --skip-review to copy them unreviewed (For help use: 'yaffa-omz-import --help')
@@ -46,6 +52,18 @@ function _alias_func_yaffa-update-gen {
 ' @args
 }
 Set-Alias -Name 'yaffa-update-gen' -Value _alias_func_yaffa-update-gen -Option AllScope -Force -Scope Global
+
+# Rebuild pre-commit and YAFFA-P/.venv on the newest installed Python - run it after a Python upgrade
+# when commits fail with "did not find executable at 'C:/Python3xx/python.exe'"
+function _alias_func_yaffa-py-rebuild {
+    if (-not (_YaffaHelpAsked @args) -and -not (_YaffaReq 'env' 'YAFFA_USER_FOLDER' 'The YAFFA environment variable YAFFA_USER_FOLDER must be specified (see documentation)!' '' '' 'abort')) { return }
+    if (-not (_YaffaHelpAsked @args) -and -not (_YaffaReq 'env' 'YAFFA_HOME_FOLDER' 'The YAFFA environment variable YAFFA_HOME_FOLDER must be set to the YAFFA source folder (see documentation)!' '' '' 'abort')) { return }
+    if (-not (_YaffaHelpAsked @args) -and -not (_YaffaReq 'cmd' 'uv' 'uv not on PATH — install uv first (e.g. ''winget install astral-sh.uv'')' '' '' 'abort')) { return }
+    _YaffaCall 'yaffa-py-rebuild' 'py_rebuild YAFFA_HOME_FOLDER' 'Rebuild pre-commit and YAFFA-P/.venv on the newest installed Python - run it after a Python upgrade
+when commits fail with "did not find executable at ''C:/Python3xx/python.exe''"
+' @args
+}
+Set-Alias -Name 'yaffa-py-rebuild' -Value _alias_func_yaffa-py-rebuild -Option AllScope -Force -Scope Global
 
 # Update Markdown file(s) from source in the `docs` folder included (with Kotlin)
 # - from any folder, update the output of every docs/ template,

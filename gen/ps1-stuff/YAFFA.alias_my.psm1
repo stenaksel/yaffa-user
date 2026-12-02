@@ -55,22 +55,6 @@ function _alias_func_bdd {
 }
 Set-Alias -Name 'bdd' -Value _alias_func_bdd -Option AllScope -Force -Scope Global
 
-# Run the unit (TDD) tests — Maven, Gradle or pytest project
-function _alias_func_tdd {
-    if (_YaffaReqTest 'file' 'pom.xml') {
-        _YaffaCall 'tdd' 'mvn clean test' 'Run the unit (TDD) tests — Maven, Gradle or pytest project' @args
-    } elseif (_YaffaReqTest 'file' 'gradlew') {
-        _YaffaCall 'tdd' './gradlew jvmTest' 'Run the unit (TDD) tests — Maven, Gradle or pytest project' @args
-    } elseif (_YaffaReqTest 'file' 'pytest.ini') {
-        _YaffaCall 'tdd' 'python -m pytest tests' 'Run the unit (TDD) tests — Maven, Gradle or pytest project' @args
-    } elseif (_YaffaReqTest 'file' 'requirements-dev.txt') {
-        _YaffaCall 'tdd' 'python -m pytest tests' 'Run the unit (TDD) tests — Maven, Gradle or pytest project' @args
-    } else {
-        Write-Host '  [error] No Maven, Gradle or pytest project found here — run ''tdd'' from a project root' -ForegroundColor Red
-    }
-}
-Set-Alias -Name 'tdd' -Value _alias_func_tdd -Option AllScope -Force -Scope Global
-
 # Git .dotfile actions
 function _alias_func_dot {
     if (-not (_YaffaHelpAsked @args) -and -not (_YaffaReq 'cmd' 'git' 'git not on PATH — install the' '' '' 'abort')) { return }

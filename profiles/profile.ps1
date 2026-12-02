@@ -6,18 +6,24 @@
 # Dot-source all the way, so functions and aliases stay in the shell.
 Write-Host "==== Sten Aksel Shared PowerShell profile start (.yaffa-user 1.des.) ===="
 
-Write-Host "----------------------"
+# Debug helpers: COL_* colors, _alert and dbg_function (must be loaded before the YAFFA configuration)
+. (Join-Path $PSScriptRoot 'dbg/dbg-helper.ps1')
 
-# ==== Sten Aksel YAFFA confiduration: ====
-Write-Host " Confiduration:"
-Write-Host "----------------------"
+_alert "----------------------"
 
-$env:YAFFA_INCL = 'default, yaffa, yaffa-dev'
+# ==== Sten Aksel YAFFA configuration: ====
+Write-Host " Configuration:"
+_alert "----------------------"
+
+#$env:YAFFA_INCL = 'default, tdd, yaffa, yaffa-dev'
 #$env:YAFFA_INCL = 'none'
 #$env:YAFFA_INCL = 'default'
 $env:YAFFA_HOME_FOLDER = Join-Path $HOME 'code/YAFFA'       # yaffa "home" source code root folder
+$env:YAFFA_USER_FOLDER = Join-Path $HOME '.yaffa-user'      # my own YAFFA config, and its generated gen/
+# Load the gen/ generated into the user folder (the repo's gen/ plus my own config), not the repo's gen/
+$yaffaImportFile = Join-Path $env:YAFFA_USER_FOLDER 'gen\ps1-stuff\func\yaffa-incl.ps1'
 #$yaffaImportFile = Join-Path $env:YAFFA_HOME_FOLDER '/docs/fragments/yaffa-incl.ps1'
-$yaffaImportFile = Join-Path $env:YAFFA_HOME_FOLDER '\docs\fragments\add-yaffa-frag-ps1.ps1'
+#$yaffaImportFile = Join-Path $env:YAFFA_HOME_FOLDER '\docs\fragments\add-yaffa-frag-ps1.ps1' # the README's setup snippet (loads the repo's gen/)
 #$yaffaImportFile = Join-Path $HOME '.yaffa-user\gen\ps1-stuff\func\yaffa-incl.ps1'
 #$yaffaImportFile = Join-Path $HOME '.yaffa-user\gen\ps1-stuff\func\yaffa-incl.ps1'
 
@@ -28,9 +34,10 @@ Write-Host "    YAFFA_HOME_FOLDER: $env:YAFFA_HOME_FOLDER"
 Write-Host "    YAFFA_USER_FOLDER: $env:YAFFA_USER_FOLDER"
 Write-Host "    ChocolateyInstall: $env:ChocolateyInstall"
 Write-Host "----------------------"
-Write-Host "Now adding YAFFA with: $yaffaImportFile"
-Write-Host "==== SAH YAFFA import is done using example fragment ($yaffaImportFile) instead of copy it's content into the profile file) ===="
+Write-Host "  Add YAFFA by import: $yaffaImportFile"
+Write-Host "----------------------"
 . "$yaffaImportFile"
+Write-Host "----------------------"
 Remove-Variable yaffaImportFile
 
 Write-Host ""

@@ -574,6 +574,8 @@ Some example aliases, just to show how declaring aliases can be done!
 |  |  | for the plugins given, else for every plugin with a config/alias_<plugin>_omz.yaml. Review the drafts, then copy them to |
 |  |  | <user folder>/config/imported/omz/ yourself, or add --skip-review to copy them unreviewed (For help use: 'yaffa-omz-import --help') |
 | `yaffa-update-gen` | `yaffa_k YAFFA_HOME_FOLDER --no-user-config --outpu…` | Update YAFFA gen folder - (NOT the users gen folder) |
+| `yaffa-py-rebuild` | `py_rebuild YAFFA_HOME_FOLDER` | Rebuild pre-commit and YAFFA-P/.venv on the newest installed Python - run it after a Python upgrade |
+|  |  | when commits fail with "did not find executable at 'C:/Python3xx/python.exe'" |
 | `yaffa-update-docs` | `yaffa_k YAFFA_HOME_FOLDER include-docs` | Update Markdown file(s) from source in the `docs` folder included (with Kotlin) |
 |  |  | - from any folder, update the output of every docs/ template, |
 |  |  | or only those named (e.g. 'yaffa-update-doc README': README.md from docs/README.md), with the files it includes; |
@@ -622,9 +624,14 @@ Some example aliases, just to show how declaring aliases can be done!
 | `pacs` | `python -m webbrowser https://package-search.jetbra…` | Open: (JetBrain) Package Search |
 | `jbps` | `python -m webbrowser https://package-search.jetbra…` | Open: (JetBrain) Package Search |
 | `bdd` | `pom.xml: mvn clean verify -PBDD · gradlew: ./gradl…` | Run the BDD (feature file) tests — Maven (BDD profile), Gradle (Cucumber runner) or pytest-bdd project |
-| `tdd` | `pom.xml: mvn clean test · gradlew: ./gradlew jvmTe…` | Run the unit (TDD) tests — Maven, Gradle or pytest project |
 | `dot` | `git --git-dir=$HOME/.dotfiles --work-tree=$HOME` | Git .dotfile actions |
 | `dot-init` | `git init --bare $HOME/.dotfiles` | Git .dotfiles actions |
+
+### TDD - Run the unit tests of the project you are in (`alias_tdd.sh`)
+
+| Alias | Command | Description |
+|---|---|---|
+| `tdd` | `pom.xml: mvn clean test · gradlew: ./gradlew jvmTe…` | Run the unit (TDD) tests — Maven, Gradle, pytest or Pester (PowerShell 7 only) project |
 
 ## Functions (`func/`)
 
@@ -637,6 +644,7 @@ Some example aliases, just to show how declaring aliases can be done!
 | `yaffa_k <variable> <options>` | `variable` — The name of the environment variable holding the YAFFA source folder (e.g. YAFFA_HOME_FOLDER), `options` — Extra YAFFA-K options, passed on inside Gradle's --args (e.g. --help); a first include-docs or import-omz runs that command instead of generate | Regenerate gen/bash-stuff/ and gen/ps1-stuff/ with YAFFA-K (the Kotlin generator), or run its include-docs or import-omz command; from any folder |
 | `import_omz <variable> <plugins>` | `variable` — The name of the environment variable holding the YAFFA source folder (e.g. YAFFA_HOME_FOLDER), `plugins` — Oh My Zsh plugins to import (default: every plugin with a config/alias_<plugin>_omz.yaml), and importer options such as --skip-review | Draft Oh My Zsh alias files with YAFFA-K's importer into <user folder>/temp/import/omz/; from any folder |
 | `include_docs <options>` | `options` — Templates to write, by name in docs/ (e.g. README) or path (default: every docs/*.md with an output line), and include-docs options such as --check | Write each docs/ template's output with files included, with YAFFA-K's include-docs (e.g. README.md from docs/README.md); run from the YAFFA root |
+| `py_rebuild <variable>` | `variable` — The name of the environment variable holding the YAFFA source folder (e.g. YAFFA_HOME_FOLDER) | Rebuild pre-commit and YAFFA-P/.venv on the newest installed Python (C:/Python3* on Windows, else python3), after a Python upgrade removed the one they were built on; from any folder |
 | `alias-match <pattern> <-> <-n> <-y> <-g> <--> <--help>` | `pattern` — Pattern to grep for; whichever argument isn't a recognized option; optional with -y or -g, `-` — Invert the match (exclude aliases matching pattern); also: --invert, -inv, `-n` — Include line numbers in the output, `-y` — Only the aliases YAFFA generated (calling _alias_func_<name> or _YaffaCall); also: --yaffa, `-g` — Only the aliases of this YAFFA group, i.e. from alias_<group>.yaml (implies -y); may be repeated; also: --group, `--` — End of options, so a pattern starting with '-' can still be passed, `--help` — Show how to use alias-match and its options (also shown without arguments); also: -? | List defined aliases whose name/command match a pattern (each one line, alias <name>='<command>', via grep), optionally only the ones YAFFA generated |
 | `yaffa_main` | — | Load YAFFA into this shell: the alias groups YAFFA_INCL names (every group when it's unset or '*'; the yaffa group always), the project's functions, then the user's own |
 | `greet_person <names>` | `names` — One or more names to greet | Print a greeting message |

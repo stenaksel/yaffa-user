@@ -30,7 +30,7 @@ function _user_full_name
     else
     {
         # Windows: a local account's full name, else the display name of
-        # whoever signed in last — used only if that's this user.
+        # whoever signed in last -- used only if that's this user.
         $fullName = if (Get-Command Get-LocalUser -ErrorAction SilentlyContinue)
         {
             (Get-LocalUser -Name $login -ErrorAction SilentlyContinue).FullName
@@ -109,7 +109,7 @@ function kotlin_project_version([string]$dir = ".")
 
         if (-not $version)
         {
-            # No literal version in the plugins block — the version may instead
+            # No literal version in the plugins block -- the version may instead
             # come from a version catalog (gradle/libs.versions.toml).
             $catalog = Join-Path $dir "gradle/libs.versions.toml"
             if (Test-Path -LiteralPath $catalog)
@@ -134,8 +134,8 @@ function kotlin_project_version([string]$dir = ".")
     if (Test-Path -LiteralPath $pom)
     {
         $content = Get-Content -LiteralPath $pom -Raw
-        # Prefer a <kotlin.version> property — the conventional way kotlin-maven-plugin's
-        # own <version> is usually set — before falling back to a literal plugin version.
+        # Prefer a <kotlin.version> property -- the conventional way kotlin-maven-plugin's
+        # own <version> is usually set -- before falling back to a literal plugin version.
         $version = $null
         $propMatch = [regex]::Match($content, '<kotlin\.version>([^<]+)</kotlin\.version>')
         if ($propMatch.Success)
@@ -157,7 +157,7 @@ function kotlin_project_version([string]$dir = ".")
             return
         }
 
-        # Not found locally — it may be inherited from a parent POM not present
+        # Not found locally -- it may be inherited from a parent POM not present
         # in this directory. Fall back to the effective POM (same command as the
         # 'mep' alias), which has parent inheritance already merged/interpolated.
         if (Get-Command mvn -ErrorAction SilentlyContinue)
@@ -242,7 +242,7 @@ function yaffa_p
   Regenerate gen/bash-stuff/ and gen/ps1-stuff/ with YAFFA-K (the Kotlin generator), or run its include-docs or import-omz command; from any folder.
 .DESCRIPTION
   Gradle only hands the app what's inside --args="...", so extra options
-  must go in there — appended after the command they'd reach Gradle itself.
+  must go in there -- appended after the command they'd reach Gradle itself.
 .PARAMETER variable
   The name of the environment variable holding the YAFFA source folder (e.g. YAFFA_HOME_FOLDER).
 .PARAMETER options
@@ -337,6 +337,59 @@ function include_docs
         return
     }
     & .\YAFFA-K\gradlew.bat -p YAFFA-K -q --console=plain run "--args=include-docs $args"
+}
+
+<#
+.SYNOPSIS
+  Rebuild pre-commit and YAFFA-P/.venv on the newest installed Python (C:/Python3* on Windows, else python3), after a Python upgrade removed the one they were built on; from any folder.
+.DESCRIPTION
+  A virtual environment stays tied to the Python it was built on, and Chocolatey
+  installs each minor version in its own C:\Python3<minor>, removing the old one.
+.PARAMETER variable
+  The name of the environment variable holding the YAFFA source folder (e.g. YAFFA_HOME_FOLDER).
+#>
+function py_rebuild
+{
+    $variable = "$($args[0])"
+    $folder = "$([Environment]::GetEnvironmentVariable($variable))"
+    $requirements = if ($folder) { Join-Path $folder 'YAFFA-P\requirements-dev.txt' } else { '' }
+    if (-not $requirements -or -not (Test-Path -LiteralPath $requirements -PathType Leaf))
+    {
+        Write-Warning (_YaffaText no_yaffa_folder @{ dir = $folder; file = 'YAFFA-P/requirements-dev.txt'; variable = $variable })
+        return
+    }
+    # The newest C:\Python3<minor>, by minor version as a number (Python315 after Python39), else python3
+    $python = Get-ChildItem -Path 'C:\Python3*\python.exe' -ErrorAction Ignore |
+        Sort-Object { [int]($_.Directory.Name -replace '\D', '') } |
+        Select-Object -Last 1 -ExpandProperty FullName
+    if (-not $python)
+    {
+        $python = Get-Command python3 -CommandType Application -ErrorAction Ignore |
+            Select-Object -First 1 -ExpandProperty Source
+    }
+    if (-not $python)
+    {
+        Write-Warning (_YaffaText no_python @{ where = 'C:/Python3*/python.exe, python3' })
+        return
+    }
+    Write-Host (_YaffaText py_rebuild @{ python = $python })
+    # uv can't reinstall a tool whose Python is gone: uninstall it first
+    uv tool uninstall pre-commit *> $null
+    uv tool install --python $python pre-commit
+    if ($LASTEXITCODE) { return }
+    # The hook environments were built on the old Python too
+    pre-commit clean
+    Push-Location $folder
+    try { pre-commit install-hooks } finally { Pop-Location }
+    if ($LASTEXITCODE) { return }
+    & $python -m venv --clear (Join-Path $folder 'YAFFA-P\.venv')
+    if ($LASTEXITCODE) { return }
+    $venvPython = Join-Path $folder 'YAFFA-P\.venv\Scripts\python.exe'
+    if (-not (Test-Path -LiteralPath $venvPython -PathType Leaf))
+    {
+        $venvPython = Join-Path $folder 'YAFFA-P/.venv/bin/python'
+    }
+    & $venvPython -m pip install -q -r $requirements
 }
 
 <#

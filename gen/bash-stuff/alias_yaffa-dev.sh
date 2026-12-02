@@ -30,6 +30,13 @@ _alias_func_req_gradlew() {
 }
 alias req_gradlew='_alias_func_req_gradlew req_gradlew'
 
+# Check that uv is on PATH
+_alias_func_req_uv() {
+  local _yaffa_func_caller="$1"; shift
+  _YaffaHelpAsked "$@" || _YaffaReq cmd "uv" "uv not on PATH — install uv first (e.g. 'winget install astral-sh.uv')" "" "" abort || return 1
+}
+alias req_uv='_alias_func_req_uv req_uv'
+
 # Import Oh My Zsh plugins (with Kotlin) - from any folder, draft <user folder>/temp/import/omz/alias_<plugin>_omz.yaml
 # for the plugins given, else for every plugin with a config/alias_<plugin>_omz.yaml. Review the drafts, then copy them to
 # <user folder>/config/imported/omz/ yourself, or add --skip-review to copy them unreviewed (For help use: 'yaffa-omz-import --help')
@@ -53,6 +60,19 @@ _alias_func_yaffa-update-gen() {
 ' "$@"
 }
 alias yaffa-update-gen='_alias_func_yaffa-update-gen yaffa-update-gen'
+
+# Rebuild pre-commit and YAFFA-P/.venv on the newest installed Python - run it after a Python upgrade
+# when commits fail with "did not find executable at 'C:/Python3xx/python.exe'"
+_alias_func_yaffa-py-rebuild() {
+  local _yaffa_func_caller="$1"; shift
+  _YaffaHelpAsked "$@" || _YaffaReq env "YAFFA_USER_FOLDER" "The YAFFA environment variable YAFFA_USER_FOLDER must be specified (see documentation)!" "" "" abort || return 1
+  _YaffaHelpAsked "$@" || _YaffaReq env "YAFFA_HOME_FOLDER" "The YAFFA environment variable YAFFA_HOME_FOLDER must be set to the YAFFA source folder (see documentation)!" "" "" abort || return 1
+  _YaffaHelpAsked "$@" || _YaffaReq cmd "uv" "uv not on PATH — install uv first (e.g. 'winget install astral-sh.uv')" "" "" abort || return 1
+  _YaffaCall "$_yaffa_func_caller" 'py_rebuild YAFFA_HOME_FOLDER' 'Rebuild pre-commit and YAFFA-P/.venv on the newest installed Python - run it after a Python upgrade
+when commits fail with "did not find executable at '\''C:/Python3xx/python.exe'\''"
+' "$@"
+}
+alias yaffa-py-rebuild='_alias_func_yaffa-py-rebuild yaffa-py-rebuild'
 
 # Update Markdown file(s) from source in the `docs` folder included (with Kotlin)
 # - from any folder, update the output of every docs/ template,

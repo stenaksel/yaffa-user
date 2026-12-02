@@ -1,0 +1,25 @@
+title: TDD - Run the unit tests of the project you are in
+# 'tdd' moved here from alias_my.yaml, with Pester added.
+# Pester tests (*.Tests.ps1) are only run in PowerShell 7; Windows PowerShell 5.1 gets a message instead.
+# The Pester cases have only a 'ps1:' command, so Bash leaves them out.
+
+aliases:
+  - name: tdd
+    command:
+      case:
+        - file: pom.xml
+          use: mvn clean test
+        - file: gradlew
+          use: ./gradlew jvmTest
+        - file: pytest.ini
+          use: python -m pytest tests
+        - file: requirements-dev.txt
+          use: python -m pytest tests
+        - expr: "$PSVersionTable.PSVersion.Major -ge 7 -and (Get-ChildItem -Recurse -Filter *.Tests.ps1 -ErrorAction SilentlyContinue | Select-Object -First 1)"
+          use:
+            ps1: Invoke-Pester -Output Detailed
+        - expr: "Get-ChildItem -Recurse -Filter *.Tests.ps1 -ErrorAction SilentlyContinue | Select-Object -First 1"
+          use:
+            ps1: "Write-Host 'Pester tests are only run in PowerShell 7 - start pwsh and run tdd again' -ForegroundColor Yellow"
+      else: No Maven, Gradle, pytest or Pester project found here — run 'tdd' from a project root
+    description: Run the unit (TDD) tests — Maven, Gradle, pytest or Pester (PowerShell 7 only) project

@@ -62,24 +62,6 @@ _alias_func_bdd() {
 }
 alias bdd='_alias_func_bdd bdd'
 
-# Run the unit (TDD) tests — Maven, Gradle or pytest project
-_alias_func_tdd() {
-  local _yaffa_func_caller="$1"; shift
-  if _YaffaReqTest file 'pom.xml'; then
-    _YaffaCall "$_yaffa_func_caller" 'mvn clean test' 'Run the unit (TDD) tests — Maven, Gradle or pytest project' "$@"
-  elif _YaffaReqTest file 'gradlew'; then
-    _YaffaCall "$_yaffa_func_caller" './gradlew jvmTest' 'Run the unit (TDD) tests — Maven, Gradle or pytest project' "$@"
-  elif _YaffaReqTest file 'pytest.ini'; then
-    _YaffaCall "$_yaffa_func_caller" 'python -m pytest tests' 'Run the unit (TDD) tests — Maven, Gradle or pytest project' "$@"
-  elif _YaffaReqTest file 'requirements-dev.txt'; then
-    _YaffaCall "$_yaffa_func_caller" 'python -m pytest tests' 'Run the unit (TDD) tests — Maven, Gradle or pytest project' "$@"
-  else
-    printf '  [error] %s\n' 'No Maven, Gradle or pytest project found here — run '\''tdd'\'' from a project root' >&2
-    return 1
-  fi
-}
-alias tdd='_alias_func_tdd tdd'
-
 # Git .dotfile actions
 _alias_func_dot() {
   local _yaffa_func_caller="$1"; shift

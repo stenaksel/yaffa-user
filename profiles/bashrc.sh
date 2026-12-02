@@ -20,20 +20,22 @@ printf '( starter: %s )\n\n' "$caller_file"
 # Need to add the location of commands (created with
 export PATH="$HOME/.local/bin:$PATH"
 
-BS_DEBUG=true # <- flag to toggle debug output while configuring bash-stuff
+DEBUG_YAFFA=true # <- flag to toggle debug output while configuring bash-stuff
 
 # Need color for texts here in bashrc (before .bash_stuff_colors.sh gets imported) Prefixed COL_
 # Hint: The $'...' syntax used here is a special form of quoting in Bash called **ANSI-C Quoting**,
 # which allows backslash-escaped characters (like for Escape) to be replaced as specified by the ANSI C standard. `\e`
-readonly COL_=$'\e[0m' # No Color (bash-style ANSI C-quoted string representing the terminal reset code)
-readonly COL_WHITE=$'\e[38;5;255m'
-readonly COL_GRAY=$'\e[1;38;5;244m' # bold + gray (adjust 245–247 for lighter)
-readonly COL_YELLOW=$'\e[38;5;220m'
-readonly COL_CYAN=$'\e[1;38;5;44m' # bold + cyan
-readonly COL_BLUE=$'\e[38;5;39m'
-readonly COL_RED=$'\e[38;5;196m'
-readonly COL_ALERT=$'\e[1;38;5;196m'
-readonly COL_GREEN=$'\e[38;5;34m' # medium green
+if [[ ! -v COL_ ]]; then # skip the whole block when already assigned (e.g. bashrc sourced twice)
+  readonly COL_=$'\e[0m' # No Color (bash-style ANSI C-quoted string representing the terminal reset code)
+  readonly COL_WHITE=$'\e[38;5;255m'
+  readonly COL_GRAY=$'\e[1;38;5;244m' # bold + gray (adjust 245–247 for lighter)
+  readonly COL_YELLOW=$'\e[38;5;220m'
+  readonly COL_CYAN=$'\e[1;38;5;44m' # bold + cyan
+  readonly COL_BLUE=$'\e[38;5;39m'
+  readonly COL_RED=$'\e[38;5;196m'
+  readonly COL_ALERT=$'\e[1;38;5;196m'
+  readonly COL_GREEN=$'\e[38;5;34m' # medium green
+fi
  #readonly COL_GREEN=$'\e[38;5;82m'   # lighter green
  #DEBUG_COLOR_NAME='COL_GREY' # Name of default debug color
  #printf 'COL_DBG setting:'
@@ -79,7 +81,7 @@ export HISTCONTROL=ignorespace # don't save commands prefixed with a space to hi
 
 #readonly BASH_STUFF_USE_INTERNAL_DEBUG
 #readonly BASH_STUFF_USE_INTERNAL_DEBUG=false
-readonly BASH_STUFF_USE_INTERNAL_DEBUG=true
+[[ -v BASH_STUFF_USE_INTERNAL_DEBUG ]] || readonly BASH_STUFF_USE_INTERNAL_DEBUG=true
 #readonly BASH_STUFF_DEBUG=true                     # <- (Optional) assigning the text string "true" to the variable.
 #readonly BASH_STUFF_DEBUG='true'                     # <- (Optional) assigning the text string "true" to the variable.
 #readonly BASH_STUFF_DEBUG="$COL_YELLOW" # <- (Optional) constant assigned the color wanted =>  debug=true
@@ -91,15 +93,15 @@ readonly BASH_STUFF_USE_INTERNAL_DEBUG=true
 #readonly BASH_STUFF_DEBUG=             # <- (Optional) constant declared, but without any value -> debug=false
 
 # Internal bash-stuff variables/constants are prefixed with "BS" ... "that's not bullshit" :-)
-# BS_DEBUG is a flag used to toggle debug output while configuring bash-stuff
+# DEBUG_YAFFA is a flag used to toggle debug output while configuring bash-stuff
 # Hint:
 # Bash treats values as strings by default.
 # Quotes are only strictly necessary if the string contains spaces, special characters (like $, *, ;),
 # or to prevent globbing (wildcard expansion)
-#BS_DEBUG=true      # <- assigning the text string 'true' to the variable.
-#BS_DEBUG=false     # <- assigning the text string 'false' to the variable.
-#BS_DEBUG=report    # <- assigning the text string 'report' to the variable.
-#BS_DEBUG=bingo     # <- assigning the text string 'bingo' to the variable.
+#DEBUG_YAFFA=true      # <- assigning the text string 'true' to the variable.
+#DEBUG_YAFFA=false     # <- assigning the text string 'false' to the variable.
+#DEBUG_YAFFA=report    # <- assigning the text string 'report' to the variable.
+#DEBUG_YAFFA=bingo     # <- assigning the text string 'bingo' to the variable.
 
 # Check if Argument is a Declared Variable
 # If you pass the name of a variable to a function, you can check if it has been declared using declare -p.
@@ -211,19 +213,19 @@ function dbg_function() {
     "${BASH_SOURCE[2]##*/}" \
     "${BASH_LINENO[1]}" \
     "$stack_trace" >&2
-  return 0
-  #    fi
-
-  #    dbg_info ' %s (call @ %s:%s)' \
-  #        "${FUNCNAME[1]}" \
-  #        "${BASH_SOURCE[2]##*/}" \
-  #        "${BASH_LINENO[1]}" >&2
-  #    return 0
-
-  printf -- ' ℹ️%b ' "$COL_BLUE"
-  printf -- " $@"
-  # reset color (with constant 'COL_') & add a newline
-  printf -- '%b\n' "$COL_"
+#  return 0
+#  #    fi
+#
+#  #    dbg_info ' %s (call @ %s:%s)' \
+#  #        "${FUNCNAME[1]}" \
+#  #        "${BASH_SOURCE[2]##*/}" \
+#  #        "${BASH_LINENO[1]}" >&2
+#  #    return 0
+#
+#  printf -- ' ℹ️%b ' "$COL_BLUE"
+#  printf -- " $@"
+#  # reset color (with constant 'COL_') & add a newline
+#  printf -- '%b\n' "$COL_"
   return 0
 }
 
@@ -389,13 +391,13 @@ function dbg_printf() {
   #        #        default="${!DEBUG_COLOR_NAME}"
   #    fi
   #    if [[ ! -v BASH_STUFF_DEBUG ]]; then             # BASH_STUFF_DEBUG not defined, alert and use default
-  #        if [[ ! -v BS_DEBUG_UNKNOWN_ALERTED ]]; then # NO alert given, so alert now
+  #        if [[ ! -v DEBUG_YAFFA_UNKNOWN_ALERTED ]]; then # NO alert given, so alert now
   #            println "%bdbg_printf: \tBASH_STUFF_DEBUG NOT CONFIGURED!%b default debug_color_name='$debug_color_name'" "$COL_RED" "$color"
   #            println "%bdbg_printf: \tConfigure it with: %bBASH_STUFF_DEBUG=COL_YELLOW %b # <- use specified debug color" "$color" "$COL_WHITE" "$color"
   #            println "%bdbg_printf: \t               or: %bBASH_STUFF_DEBUG=true       %b # <- use default debug color" "$color" "$COL_WHITE" "$color"
   #            println "%bdbg_printf: \t               or: %bBASH_STUFF_DEBUG=false      %b # <- turn of debug output" "$color" "$COL_WHITE" "$color"
   #            # Declaring constant to indicate alert given
-  #            readonly BS_DEBUG_UNKNOWN_ALERTED=true
+  #            readonly DEBUG_YAFFA_UNKNOWN_ALERTED=true
   #        fi
   #    else
   #        if is_ansi_color "$BASH_STUFF_DEBUG" ; then # BASH_STUFF_DEBUG has been defined with a color use that color
@@ -463,7 +465,7 @@ function debug_INTERNAL() {
     fi
 
     # Declaring constant to indicate info given
-    readonly BASH_STUFF_INTERNAL_DEBUG_INFO=true
+    [[ -v BASH_STUFF_INTERNAL_DEBUG_INFO ]] || readonly BASH_STUFF_INTERNAL_DEBUG_INFO=true
     # TODO Maybe have a variable 'alreadyInformedAbout' that contain hint to already informed info
     # alreadyInformedAbout += 'INTERNAL'
     # and a function isInfomationGiven 'INTERNAL'
@@ -1016,11 +1018,11 @@ function include_yaffa() {
   yaffa_user_folder="${yaffa_user_folder%/}" # drop a trailing slash to avoid '//' in paths
 
   # Your generated files (project + your own aliases) are in <user folder>/gen/bash-stuff
-  local yaffaImportFile="$yaffa_user_folder/gen/bash-stuff/func/incl.sh"
+  local yaffaImportFile="$yaffa_user_folder/gen/bash-stuff/func/yaffa-incl.sh"
   _alert 'Bash HERE 2'
 
-  readonly YAFFA_INCL='default, yaffa, yaffa-dev'
-#  readonly YAFFA_INCL='demo'
+  [[ -v YAFFA_INCL ]]  || readonly YAFFA_INCL='default, yaffa, yaffa-dev'
+#  readonly YAFFA_INCL='default, yaffa, yaffa-dev'
   #readonly YAFFA_INCL='default, git, kt, mvn, my, yaffa'   # optional; omit to load all groups
   #readonly BASH_STUFF_SHOW_ALIASES='kt, my' # <- Configure the aliases to show on startup
   _alert 'Bash HERE 3'

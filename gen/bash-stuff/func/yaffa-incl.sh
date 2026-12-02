@@ -3,13 +3,13 @@
 # YAFFA Bash functions
 # This file is not from the user folder!
 # Source:
-# YAFFA/config/bash/incl.sh — a library to source, not a script to run.
+# YAFFA/config/bash/yaffa-incl.sh — a library to source, not a script to run.
 #
 # Configure the following in ~/.bashrc before sourcing this file:
 #
 #   export YAFFA_USER_FOLDER="$HOME/.yaffa-user"   # your user folder
 #   readonly YAFFA_INCL='git, kt, mvn, my'   # optional: tell YAFFA which groups to include; omit to load all groups
-#   source "$YAFFA_USER_FOLDER/gen/bash-stuff/func/incl.sh"
+#   source "$YAFFA_USER_FOLDER/gen/bash-stuff/func/yaffa-incl.sh"
 
 # Private helpers get a leading underscore plus the prefix: "_Yaffa" #TODO ? "_YaffaFunc" / "_yfunc"
 #
@@ -27,16 +27,16 @@ function alert() {
   return 0
 }
 
-alert 'Bash incl.sh 1'
+alert 'Bash yaffa-incl.sh 1'
 
 # Bash 4.2+ only ([[ -v ]], local -A): stop here in zsh, sh (bash in POSIX
 # mode rejects names like alias-match) or an older bash (e.g.
 # macOS' /bin/bash 3.2) rather than fail half-way through loading.
 if [ -z "${BASH_VERSION:-}" ] || shopt -oq posix || ((BASH_VERSINFO[0] < 4 || (BASH_VERSINFO[0] == 4 && BASH_VERSINFO[1] < 2))); then
-  printf 'YAFFA: incl.sh needs bash 4.2 or newer (not sh) - not loaded.\n' >&2
+  printf 'YAFFA: yaffa-incl.sh needs bash 4.2 or newer (not sh) - not loaded.\n' >&2
   return 1
 fi
-# Run as a script ('bash incl.sh') it would define everything in a child shell
+# Run as a script ('bash yaffa-incl.sh') it would define everything in a child shell
 # that exits right away — say so instead of silently doing nothing. ('exit' is
 # fine here: there's no caller's shell to close.)
 if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
@@ -54,7 +54,7 @@ function _YaffaInfo() {
   printf "$@"
 }
 
-# Guarded: incl.sh can be re-sourced within the same shell process (e.g. bats
+# Guarded: yaffa-incl.sh can be re-sourced within the same shell process (e.g. bats
 # runs every @test in one file's process sequentially), and a plain 'readonly'
 # would abort that re-source with "readonly variable".
 [[ -v CYAN_   ]] || readonly CYAN_=$'\e[1;38;5;44m' # bold + cyan
@@ -114,7 +114,7 @@ function _YaffaFormat() {
   printf -v "$_yf_var" '%s' "$_yf_done$_yf_rest"
 }
 
-alert 'Bash incl.sh 2'
+alert 'Bash yaffa-incl.sh 2'
 
 # Output layout (SPEC.md §4), from generator.properties two folders up: in
 # gen/ next to the <shell>-stuff/ folders, or in config/ when sourced from
@@ -127,7 +127,7 @@ _YAFFA_FMT_STEP="$(_YaffaProperty "$_prop_file" output.step '  <name> => <comman
 _YAFFA_FMT_MESSAGE="$(_YaffaProperty "$_prop_file" output.message '  [<level>] <message>')"
 # The order of output.description and output.step in the file is the order
 # they're shown (a key the file doesn't have comes last): 1 shows the steps first.
-alert 'Bash incl.sh 3'
+alert 'Bash yaffa-incl.sh 3'
 
 _YAFFA_STEPS_FIRST=0
 if [[ -f "$_prop_file" ]]; then
@@ -369,7 +369,7 @@ function alias-match() {
   # Called without arguments, it shows how to use it.
   (($# == 0)) && set -- --help
 
-  # This function's own file is <bash-stuff>/func/incl.sh, next to the alias_<group>.sh files.
+  # This function's own file is <bash-stuff>/func/yaffa-incl.sh, next to the alias_<group>.sh files.
   local bash_stuff="${BASH_SOURCE[0]%/*}/.."
   local -a grep_opts=() group_files=()
   local pattern="" yaffa_only=""
@@ -509,7 +509,7 @@ function alias-match() {
 
 # @description Load YAFFA into this shell: the alias groups YAFFA_INCL names (every group when it's unset or '*'; the yaffa group always), the project's functions, then the user's own
 function yaffa_main() {
-  alert 'Bash incl.sh yaffa_main 1'
+  alert 'Bash yaffa-incl.sh yaffa_main 1'
 
   # The files sourced below run inside this function: the functions and aliases
   # they define are global anyway, and these locals are gone when it returns.
@@ -532,12 +532,12 @@ function yaffa_main() {
   _YaffaInfo 'YAFFA was included and initialized by "%s":\n' "${BASH_SOURCE[0]/#"$HOME"/\~}"
   _YaffaInfo '\n  YAFFA_INCL = "%s"\n  YAFFA_USER_FOLDER = "%s"\n\t _stuff_dir = "%s"\n\n' \
     "$YAFFA_INCL" "${_user_dir/#"$HOME"/\~}" "${_stuff_dir/#"$HOME"/\~}"
-  alert 'Bash incl.sh yaffa_main 2'
-  printf 'Bash incl.sh yaffa_main 2\n'
+  alert 'Bash yaffa-incl.sh yaffa_main 2'
+  printf 'Bash yaffa-incl.sh yaffa_main 2\n'
 
   # Every alias group when YAFFA_INCL is unset, empty or '*'
   if [[ -n "${YAFFA_INCL:-}" && "${YAFFA_INCL// /}" != '*' ]]; then
-    _YaffaInfo '(YAFFA in "incl.sh"!) YAFFA_INCL => %s (Loading wanted aliases!)\n' "$YAFFA_INCL"
+    _YaffaInfo '(YAFFA in "yaffa-incl.sh"!) YAFFA_INCL => %s (Loading wanted aliases!)\n' "$YAFFA_INCL"
     # The yaffa group (yaffa, yaffa-p, yaffa-k) is always loaded, so a user
     # can regenerate whichever groups YAFFA_INCL names; silently when there's none.
     if [[ -f "${_stuff_dir}/alias_yaffa.sh" ]]; then
@@ -549,7 +549,7 @@ function yaffa_main() {
       _group="${_group// /}"
       [[ -z "$_group" || "$_group" == yaffa ]] && continue
       _script="${_stuff_dir}/alias_${_group}.sh"
-      _YaffaInfo '(YAFFA in "incl.sh"!) => %s\n' "${_script/#"$HOME"/\~}"
+      _YaffaInfo '(YAFFA in "yaffa-incl.sh"!) => %s\n' "${_script/#"$HOME"/\~}"
       if [[ -f "$_script" ]]; then
         source "$_script"
         ((++_groups_loaded))
@@ -559,7 +559,7 @@ function yaffa_main() {
       fi
     done
   else
-    _YaffaInfo '\nFound no YAFFA_INCL variable (or it is "*")! Will load all available aliases! (YAFFA info from "incl.sh"!)\n'
+    _YaffaInfo '\nFound no YAFFA_INCL variable (or it is "*")! Will load all available aliases! (YAFFA info from "yaffa-incl.sh"!)\n'
     for _script in "${_stuff_dir}"/alias_*.sh; do
       _YaffaInfo ' => %s\n' "${_script/#"$HOME"/\~}"
       if [[ -f "$_script" ]]; then
@@ -570,31 +570,31 @@ function yaffa_main() {
       fi
     done
   fi
-  alert 'Bash incl.sh yaffa_main 3'
-printf 'Bash incl.sh yaffa_main 3\n'
+  alert 'Bash yaffa-incl.sh yaffa_main 3'
+printf 'Bash yaffa-incl.sh yaffa_main 3\n'
 
   for _script in "${_func_dir}"/*.sh; do
     [[ "$_script" == "$_self" || ! -f "$_script" ]] && continue
     source "$_script"
     ((++_functions_loaded))
   done
-  alert 'Bash incl.sh yaffa_main 4'
-  printf 'Bash incl.sh yaffa_main 4\n'
+  alert 'Bash yaffa-incl.sh yaffa_main 4'
+  printf 'Bash yaffa-incl.sh yaffa_main 4\n'
   # The user's own functions, straight from their user folder's config/func/bash/
   # (not generated), are sourced last, so a function they redefine wins over the
   # project's. No such folder loads nothing.
   for _script in "${_user_dir}/config/func/bash"/*.sh; do
     # Never this file itself: with the YAFFA repo as user folder, its
-    # config/func/bash/ holds incl.sh, and sourcing it would recurse forever.
+    # config/func/bash/ holds yaffa-incl.sh, and sourcing it would recurse forever.
     [[ "$_script" == "$_self" || ! -f "$_script" ]] && continue
     source "$_script"
     ((++_user_loaded))
   done
-  alert 'Bash incl.sh yaffa_main 5'
+  alert 'Bash yaffa-incl.sh yaffa_main 5'
 
   _YaffaText -v _text loaded groups "$_groups_loaded" functions "$_functions_loaded" user "$_user_loaded"
   _YaffaInfo '%s\n' "$_text"
-  alert 'Bash incl.sh yaffa_main 6'
+  alert 'Bash yaffa-incl.sh yaffa_main 6'
 }
 
 yaffa_main
