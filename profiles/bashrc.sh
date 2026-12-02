@@ -324,7 +324,7 @@ function dbg_printf() {
   return
   #    param_info "$1"
   [[ "$1" == "INTERNAL" ]] \
-    && [[${BASH_STUFF_USE_INTERNAL_DEBUG:true} ]] \
+    && [[ ${BASH_STUFF_USE_INTERNAL_DEBUG:-true} == true ]] \
     && println "INTERNAL so return!"
   #    println "%b\t%s:%b param_count=%d" "$COL_YELLOW" "$func_name" "$COL_DBG" "$param_count"
   local caller_name="${FUNCNAME[1]}"
@@ -359,7 +359,7 @@ function dbg_printf() {
   #        return 1
   #    fi
   #    #    if [[ "$1" == "INTERNAL" ]]; then                # 1.param value is TODO
-  #    #        [[ ! ${BASH_STUFF_USE_INTERNAL_DEBUG:true} ]] && return
+  #    #        [[ ${BASH_STUFF_USE_INTERNAL_DEBUG:-true} != true ]] && return
   #    #        color="$1"                               # Assign passed color
   #    #        shift                                    # Remove the color argument
   #    #    elif [[ "$1" == $'\e'* ]]; then                # 1.param value is actually a color
@@ -446,8 +446,8 @@ function debug_INTERNAL() {
   printf -- '(debug_INTERNAL) @ %s\n' "$(get_caller_info)"
   println '(debug_INTERNAL) @ %s\n' "$(get_caller_info)"
   println '\t(debug_INTERNAL)(Called by  %s)' "$(get_caller_info 1)"
-  #    [[ ${BASH_STUFF_USE_INTERNAL_DEBUG:true} ]] && dbg_println "$@"
-  #    [[ ${BASH_STUFF_USE_INTERNAL_DEBUG:true} ]] && dbg_println "INTERNAL $@"
+  #    [[ ${BASH_STUFF_USE_INTERNAL_DEBUG:-true} == true ]] && dbg_println "$@"
+  #    [[ ${BASH_STUFF_USE_INTERNAL_DEBUG:-true} == true ]] && dbg_println "INTERNAL $@"
   if [[ ! -v BASH_STUFF_INTERNAL_DEBUG_INFO ]]; then # NO info given yet, so info now
     println "debug_INTERNAL: NO info given, so info now!" #//SAH TODO
     case "${BASH_STUFF_USE_INTERNAL_DEBUG-}" in
